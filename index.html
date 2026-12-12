@@ -614,7 +614,7 @@ function renderStats(){
   for(const b of B){const k=nightsIn(b,a0,a1);if(!k)continue;nts+=k;const r=revenueIn(b,a0,a1);rev+=r;if(calc(b).priced)pn+=k;const c=(cats[b.catId]=cats[b.catId]||{n:0,r:0,s:0});c.n+=k;c.r+=r}
   const arr=B.filter(b=>dn(b.from)>=a0&&dn(b.from)<a1);arr.forEach(b=>cats[b.catId]&&cats[b.catId].s++);
   const avgLen=arr.length?arr.reduce((s,b)=>s+calc(b).n,0)/arr.length:0;
-  const discGiven=arr.reduce((s,b)=>s+calc(b).dAmt,0),due=arr.reduce((s,b)=>{const k=calc(b);return s+(k.priced&&k.due>0?k.due:0)},0);
+  const paidSum=arr.reduce((s,b)=>s+num(b.paid),0),discGiven=arr.reduce((s,b)=>s+calc(b).dAmt,0),due=arr.reduce((s,b)=>{const k=calc(b);return s+(k.priced&&k.due>0?k.due:0)},0);
   const firstStay={};for(const b of B){const f=dn(b.from);if(firstStay[b.catId]===undefined||f<firstStay[b.catId])firstStay[b.catId]=f}
   const ids=Object.keys(cats),newC=ids.filter(id=>firstStay[id]>=a0&&firstStay[id]<a1).length;
   const leads=arr.filter(b=>b.created).map(b=>dn(b.from)-Math.floor(Date.parse(b.created)/DAY)).filter(x=>x>=0);
@@ -643,14 +643,15 @@ function renderStats(){
   $('statOut').innerHTML=`
   <p class="hint" style="margin-top:4px">${esc(label)} · ${plural(D,'dzień','dni','dni')}, ${N} miejsc</p>
   <div class="kpis">
-    <div class="kpi"><small>Zarobione</small><b class="money">${zl(rev)}</b><span>za noce w tym okresie</span></div>
+    <div class="kpi"><small>Zarobione</small><b class="money">${zl(rev)}</b><span>wartość nocy tylko z tego okresu, opłaconych i nie</span></div>
+    <div class="kpi"><small>Wpłacono</small><b class="money">${zl(paidSum)}</b><span>za pobyty zaczęte w tym okresie</span></div>
     <div class="kpi"><small>Obłożenie</small><b>${pct(nts/(N*D))}</b><span>${nts} z ${N*D} kotonocy</span></div>
     <div class="kpi"><small>Pobyty</small><b>${arr.length}</b><span>przyjazdy w okresie</span></div>
     <div class="kpi"><small>Średni pobyt</small><b>${avgLen?avgLen.toLocaleString('pl-PL',{maximumFractionDigits:1}):'–'}</b><span>nocy</span></div>
     <div class="kpi"><small>Średnio za noc</small><b class="money">${pn?zl(rev/pn):'–'}</b><span>po rabatach</span></div>
     <div class="kpi"><small>Koty</small><b>${ids.length}</b><span>w tym nowych: ${newC}</span></div>
     <div class="kpi"><small>Rabaty</small><b class="money">${zl(discGiven)}</b><span>udzielone</span></div>
-    <div class="kpi"><small>Do zapłaty</small><b class="money">${zl(due)}</b><span>z pobytów w okresie</span></div>
+    <div class="kpi"><small>Do zapłaty</small><b class="money">${zl(due)}</b><span>całe pobyty zaczęte w tym okresie, także noce po jego końcu</span></div>
     <div class="kpi"><small>Pełne dni</small><b>${full}</b><span>bez wolnych miejsc</span></div>
     ${lead!==null?`<div class="kpi"><small>Rezerwują z wyprzedzeniem</small><b>${Math.round(lead)}</b><span>dni średnio</span></div>`:''}
   </div>
@@ -713,7 +714,8 @@ $('impFile').onchange=async e=>{
   }catch(err){bmsg('To nie wygląda na plik kopii z tego kalendarza.')}
 };
 function backupNag(){const t=+localStorage.getItem(BK)||0;
-  banner(B.length>=3&&Date.now()-t>30*DAY?'Dawno nie było kopii zapasowej. Zrób ją w Ustawieniach → Kopia zapasowa, żeby nie stracić danych przy zmianie telefonu.':'')}
+  const first=Math.min(...B.map(b=>Date.parse(b.created)||Date.now()));
+  banner(B.length>=3&&Date.now()-first>14*DAY&&Date.now()-t>30*DAY?'Dawno nie było kopii zapasowej. Zrób ją w Ustawieniach → Kopia zapasowa, żeby nie stracić danych przy zmianie telefonu.':'')}
 
 /* ---------- nawigacja ---------- */
 $('addBtn').onclick=()=>openForm(null,null,view==='miesiac'?selDay:null);
