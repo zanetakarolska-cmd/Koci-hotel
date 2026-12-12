@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kalendarz hotelu dla kotów</title>
+<title>Koci hotel – rezerwacje</title>
 <meta name="description" content="Kalendarz rezerwacji hotelu dla kotów. Działa bez internetu.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4a259" media="(prefers-color-scheme: light)">
@@ -80,48 +80,171 @@ textarea{min-height:76px;resize:vertical}
 .sample{font-size:13px;color:var(--mute)}
 @media(max-width:600px){.row{grid-template-columns:1fr}.item{grid-template-columns:auto minmax(0,1fr)}.item .when{grid-column:2;text-align:left}.nav .lbl{width:100%}}
 @media(prefers-reduced-motion:no-preference){.bar{transition:transform .15s}.bar:hover{transform:translateY(-1px)}}
+/* ---- v2: nawigacja, widoki, ceny, koty, statystyki ---- */
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1.5px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabbar button{border:0;background:none;border-radius:12px;min-height:56px;padding:4px 2px;font-size:13px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
+.tabbar button span{font-size:22px;line-height:1}
+.tabbar button[aria-current=page]{color:var(--acc);background:light-dark(#f7ecf4,#3a2233)}
+.view[hidden]{display:none}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;min-height:40px;padding:0 12px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.money{font-variant-numeric:tabular-nums}
+.pay{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.pay.ok{background:light-dark(#e5f5ea,#17301f);color:var(--ok)}.pay.part{background:light-dark(#fff3d6,#3b2d10);color:light-dark(#8a5a00,#f0d28a)}.pay.no{background:light-dark(#fde8e6,#3d1b18);color:var(--bad)}
+/* miesiąc */
+.mhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}.mhead .lbl{font-family:Fredoka;font-size:22px;margin-right:auto;text-transform:capitalize}
+.msum{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;font-weight:600;color:var(--mute)}.msum b{color:var(--ink);font-family:Fredoka;font-size:20px;margin-right:3px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mgrid .wd{text-align:center;font-size:13px;color:var(--mute);font-weight:700;padding:2px 0}
+.day{min-height:70px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:5px 6px;text-align:left;display:flex;flex-direction:column;gap:1px;font-weight:400;cursor:pointer;color:var(--ink)}
+.day .n{font-weight:700;font-size:15px}.day .o{font-size:13px;font-weight:700;margin-top:auto}.day .ad{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.day.out{opacity:.35}.day.td{outline:2.5px solid var(--acc);outline-offset:-1px}.day.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.day.full .o{color:var(--bad)}
+.dayinfo{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.dayinfo h3{font-family:Fredoka;font-size:20px;font-weight:600;margin:0 0 8px}
+.dayinfo ul{margin:4px 0 10px;padding-left:20px}.dayinfo li{margin:2px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px;align-items:center}.legend i{display:inline-block;width:16px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line)}
+/* formularz */
+.calc{margin-top:12px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px}
+.calc div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.calc .tot{font-weight:700;font-size:17px;border-top:1.5px solid var(--line);margin-top:4px;padding-top:6px}
+.calc .why{font-size:13px;color:var(--mute);display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.catinfo{margin-top:8px;font-size:14px;background:light-dark(#f7ecf4,#3a2233);border-radius:12px;padding:8px 12px}
+.catinfo:empty{display:none}
+fieldset{border:1.5px solid var(--line);border-radius:14px;margin:14px 0 0;padding:4px 14px 12px}legend{font-weight:700;padding:0 6px}
+/* koty */
+.cats .item{grid-template-columns:auto minmax(0,1fr) auto}
+.hist{margin:8px 0 0;padding:0;list-style:none}.hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.yr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.yr span{background:var(--bg);border:1.5px solid var(--line);border-radius:99px;padding:2px 10px;font-size:14px;font-weight:600}
+/* statystyki */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 6px}
+.kpi{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.kpi small{display:block;color:var(--mute);font-weight:700;font-size:13px}.kpi b{display:block;font-family:Fredoka;font-weight:600;font-size:26px;line-height:1.2}.kpi span{font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
+.card h3{font-family:Fredoka;font-weight:600;font-size:19px;margin:0 0 2px}.card p.sub{margin:0 0 10px;color:var(--mute);font-size:14px}
+.chart{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1.5px solid var(--line);padding-top:22px;position:relative}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;border:0;background:none;padding:0;min-height:0;border-radius:0;font-weight:400;cursor:pointer}
+.chart .c i{display:block;width:min(70%,34px);background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
+.chart .c.dim i{opacity:.35}
+.chart .c em{position:absolute;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;color:var(--ink);padding-bottom:3px;right:auto}
+.chart .c:last-child em,.chart .c:nth-last-child(2) em{right:0}.chart .c:first-child em{left:0}
+[hidden]{display:none!important}
+main a{color:var(--acc)}
+@media(max-width:600px){.mhead .lbl,.nav .lbl{flex:1 1 100%}}
+.chart .c:hover i,.chart .c.on i{background:light-dark(#4d1f42,#f2c2e5)}
+.xl{display:flex;gap:2px}.xl span{flex:1;text-align:center;font-size:12px;color:var(--mute);padding-top:4px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl td,.tbl th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}.tbl th{font-size:13px;color:var(--mute)}.tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+.meter{height:8px;background:var(--line);border-radius:99px;overflow:hidden;min-width:60px}.meter i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.tip{font-size:14px;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#fff3d6,#3b2d10)}
+.tip:empty{display:none}
+details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--acc)}
+@media(max-width:600px){.day{min-height:62px;padding:4px}.day .ad{display:none}.kpi b{font-size:22px}}
+.chart .c em{display:none}.chart .c.max em,.chart .c.on em{display:block}.chart:has(.c.on) .c.max:not(.on) em{display:none}
+.pill{display:block;font-size:11px;line-height:1.25;border-radius:5px;padding:0 4px;color:#2a1e17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.day.h1{background:light-dark(#fff4e8,#2e221c)}.day.h2{background:light-dark(#fde0c2,#4a2f1c)}.day.h3{background:light-dark(#f9c08c,#6a3c1d)}.day.full{background:light-dark(#f4a259,#8a4a1c)}
+@media(max-width:600px){.pill{font-size:10px;padding:0 2px}}
 </style>
 </head>
 <body>
 <header><div class="top">
-  <div><h1>Hotel dla kotów: rezerwacje</h1>
+  <div><h1>Hotel dla kotów</h1>
   <div class="stats" id="stats">Ładowanie…</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="addBtn">+ Nowa rezerwacja</button><button id="setBtn">Ustawienia</button></div>
 </div></header>
 <main>
   <div id="banner"></div>
-  <div class="nav">
-    <div class="lbl" id="range"></div>
-    <button id="prev" aria-label="Wcześniej">◀ Wcześniej</button>
-    <button id="today">Dziś</button>
-    <button id="next" aria-label="Później">Później ▶</button>
-    <input type="date" id="jump" aria-label="Przejdź do daty" style="min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card)">
-  </div>
-  <div class="board"><div class="grid" id="grid"></div></div>
-  <p class="hint">Kliknij puste pole, żeby dodać pobyt w tym miejscu i dniu. Kliknij pasek, żeby go zmienić. Dzień wyjazdu jest wolny dla kolejnego kota.</p>
-  <section class="list">
-    <div class="lhead"><h2>Pobyty</h2>
-      <div class="tabs"><button data-f="now" aria-pressed="true">Obecne i przyszłe</button><button data-f="past" aria-pressed="false">Zakończone</button></div>
-      <input type="search" id="q" placeholder="Szukaj kota, właściciela, telefonu…">
+
+  <!-- ===== GRAFIK ===== -->
+  <section class="view" id="v-grafik">
+    <div class="nav">
+      <div class="lbl" id="range"></div>
+      <div class="seg" role="group" aria-label="Zakres"><button data-r="2w" aria-pressed="true">2 tygodnie</button><button data-r="m" aria-pressed="false">Miesiąc</button></div>
+      <button id="prev" aria-label="Wcześniej">◀</button>
+      <button id="today">Dziś</button>
+      <button id="next" aria-label="Później">▶</button>
+      <input type="date" id="jump" aria-label="Przejdź do daty" style="min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card)">
     </div>
-    <div id="list"></div>
+    <div class="board"><div class="grid" id="grid"></div></div>
+    <p class="hint">Stuknij puste pole, żeby dodać pobyt w tym miejscu i dniu. Stuknij pasek, żeby go zmienić. Dzień wyjazdu jest wolny dla kolejnego kota.</p>
+    <section class="list">
+      <div class="lhead"><h2>Pobyty</h2>
+        <div class="tabs" id="ltabs"><button data-f="now" aria-pressed="true">Obecne i przyszłe</button><button data-f="unpaid" aria-pressed="false">Do zapłaty</button><button data-f="past" aria-pressed="false">Zakończone</button></div>
+        <input type="search" id="q" placeholder="Szukaj kota, właściciela, telefonu…">
+      </div>
+      <div id="list"></div>
+    </section>
+  </section>
+
+  <!-- ===== MIESIĄC ===== -->
+  <section class="view" id="v-miesiac" hidden>
+    <div class="mhead">
+      <div class="lbl" id="mLbl"></div>
+      <button id="mPrev" aria-label="Poprzedni miesiąc">◀</button><button id="mToday">Ten miesiąc</button><button id="mNext" aria-label="Następny miesiąc">▶</button>
+    </div>
+    <div class="msum" id="mSum"></div>
+    <div class="mgrid" id="mGrid"></div>
+    <div class="legend" id="mLegend"></div>
+    <div class="dayinfo" id="dayInfo"></div>
+  </section>
+
+  <!-- ===== KOTY ===== -->
+  <section class="view" id="v-koty" hidden>
+    <div class="lhead"><h2>Kartoteka kotów</h2>
+      <input type="search" id="cq" placeholder="Szukaj kota lub właściciela…">
+      <button class="pri" id="addCat">+ Nowy kot</button>
+    </div>
+    <div class="cats" id="catList"></div>
+  </section>
+
+  <!-- ===== STATYSTYKI ===== -->
+  <section class="view" id="v-stat" hidden>
+    <div class="lhead"><h2>Statystyki</h2>
+      <select id="sPer" aria-label="Okres" style="min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card)">
+        <option value="m0">Ten miesiąc</option><option value="m-1">Poprzedni miesiąc</option><option value="m1">Następny miesiąc</option>
+        <option value="y0">Ten rok</option><option value="y-1">Poprzedni rok</option><option value="c">Własny okres…</option>
+      </select>
+    </div>
+    <div class="row" id="sCustom" hidden><label>Od<input type="date" id="sFrom"></label><label>Do (włącznie)<input type="date" id="sTo"></label></div>
+    <div id="statOut"></div>
   </section>
 </main>
 
+<nav class="tabbar" aria-label="Widoki">
+  <button data-v="grafik" aria-current="page"><span>🗓️</span>Grafik</button>
+  <button data-v="miesiac"><span>📅</span>Miesiąc</button>
+  <button data-v="koty"><span>🐈</span>Koty</button>
+  <button data-v="stat"><span>📊</span>Statystyki</button>
+</nav>
+
+<!-- ===== REZERWACJA ===== -->
 <dialog id="dlg"><form id="frm" novalidate>
   <h2 id="dlgT">Nowa rezerwacja</h2>
   <div class="row">
-    <label>Imię kota *<input id="f_cat" required autocomplete="off"></label>
-    <label>Właściciel *<input id="f_owner" required autocomplete="off"></label>
+    <label>Imię kota *<input id="f_cat" required autocomplete="off" list="catNames"></label>
+    <label>Właściciel *<input id="f_owner" required autocomplete="off" list="ownerNames"></label>
   </div>
+  <datalist id="catNames"></datalist><datalist id="ownerNames"></datalist>
+  <div class="catinfo" id="f_catinfo"></div>
   <label>Telefon / e-mail<input id="f_phone" autocomplete="off"></label>
   <div class="row">
     <label>Przyjazd *<input type="date" id="f_from" required></label>
     <label>Wyjazd *<input type="date" id="f_to" required></label>
   </div>
   <label>Miejsce *<select id="f_place"></select></label>
-  <label>Uwagi (jedzenie, leki, charakter)<textarea id="f_notes"></textarea></label>
   <div id="f_msg"></div>
+  <fieldset><legend>Płatność</legend>
+    <div class="row2">
+      <label>Cena za noc (zł)<input type="number" id="f_price" min="0" step="1" inputmode="decimal"></label>
+      <label>Rabat (%)<input type="number" id="f_disc" min="0" max="100" step="1" inputmode="numeric"></label>
+      <label>Dopłaty (zł)<input type="number" id="f_extra" min="0" step="1" inputmode="decimal"></label>
+      <label>Wpłacono (zł)<input type="number" id="f_paid" min="0" step="1" inputmode="decimal"></label>
+    </div>
+    <label>Za co dopłata<input id="f_extraN" placeholder="np. podawanie leków" autocomplete="off"></label>
+    <div class="calc" id="f_calc"></div>
+  </fieldset>
+  <label>Uwagi do tego pobytu<textarea id="f_notes"></textarea></label>
   <div class="acts">
     <button type="button" class="danger" id="delBtn">Usuń</button>
     <button type="button" id="cancelBtn">Anuluj</button>
@@ -129,92 +252,266 @@ textarea{min-height:76px;resize:vertical}
   </div>
 </form></dialog>
 
+<!-- ===== KOT ===== -->
+<dialog id="cdlg"><form id="cfrm" novalidate>
+  <h2 id="cT">Kot</h2>
+  <div id="c_hist"></div>
+  <div class="row">
+    <label>Imię kota *<input id="c_name" required autocomplete="off"></label>
+    <label>Właściciel *<input id="c_owner" required autocomplete="off"></label>
+  </div>
+  <div class="row">
+    <label>Telefon<input id="c_phone" inputmode="tel" autocomplete="off"></label>
+    <label>E-mail<input id="c_email" type="email" autocomplete="off"></label>
+  </div>
+  <div class="row">
+    <label>Rasa / umaszczenie<input id="c_breed" autocomplete="off"></label>
+    <label>Rok urodzenia<input id="c_born" type="number" min="1990" max="2100" inputmode="numeric"></label>
+  </div>
+  <div class="row">
+    <label>Szczepienie ważne do<input id="c_vacc" type="date"></label>
+    <label>Stały rabat (%)<input id="c_disc" type="number" min="0" max="100" inputmode="numeric"></label>
+  </div>
+  <label>Jedzenie<input id="c_food" autocomplete="off"></label>
+  <label>Leki i zdrowie<input id="c_meds" autocomplete="off"></label>
+  <label>Charakter i uwagi<textarea id="c_notes"></textarea></label>
+  <div id="c_msg"></div>
+  <div class="acts">
+    <button type="button" class="danger" id="cDel">Usuń</button>
+    <button type="button" id="cBook">+ Rezerwacja</button>
+    <button type="button" id="cCancel">Zamknij</button>
+    <button type="submit" class="pri">Zapisz</button>
+  </div>
+</form></dialog>
+
+<!-- ===== USTAWIENIA ===== -->
 <dialog id="sdlg"><form id="sfrm" novalidate>
   <h2>Ustawienia</h2>
-  <label>Liczba miejsc w hotelu<input type="number" id="s_n" min="1" max="30" inputmode="numeric"></label>
+  <div class="row">
+    <label>Liczba miejsc w hotelu<input type="number" id="s_n" min="1" max="30" inputmode="numeric"></label>
+    <label>Cena za noc (zł)<input type="number" id="s_price" min="0" step="1" inputmode="decimal"></label>
+  </div>
+  <fieldset><legend>Rabaty proponowane automatycznie</legend>
+    <p class="sample" style="margin:4px 0 0">Wpisz 0, żeby wyłączyć. Gdy pasuje kilka, proponuję największy. W rezerwacji zawsze możesz go zmienić.</p>
+    <div class="row">
+      <label>Długi pobyt: od ilu nocy<input type="number" id="s_longN" min="0" inputmode="numeric"></label>
+      <label>rabat (%)<input type="number" id="s_longP" min="0" max="100" inputmode="numeric"></label>
+    </div>
+    <div class="row">
+      <label>Stały gość: po ilu nocach w roku<input type="number" id="s_loyN" min="0" inputmode="numeric"></label>
+      <label>rabat (%)<input type="number" id="s_loyP" min="0" max="100" inputmode="numeric"></label>
+    </div>
+    <div class="row">
+      <label>Kolejny kot tego samego właściciela w tym samym czasie<input type="number" id="s_sibP" min="0" max="100" inputmode="numeric" placeholder="%"></label>
+    </div>
+  </fieldset>
   <div id="s_msg"></div>
   <div class="acts"><button type="button" id="sCancel">Anuluj</button><button type="submit" class="pri">Zapisz</button></div>
   <div class="backup">
     <h2>Kopia zapasowa</h2>
-    <p>Rezerwacje są zapisane tylko w tym urządzeniu. Zrób czasem kopię (np. wyślij ją sobie mailem), żeby nic nie zginęło przy zmianie telefonu. Kopią przeniesiesz też dane na inne urządzenie.</p>
+    <p>Rezerwacje i kartoteka kotów są zapisane tylko w tym urządzeniu. Zrób czasem kopię (np. wyślij ją sobie mailem), żeby nic nie zginęło przy zmianie telefonu. Kopią przeniesiesz też dane na inne urządzenie.</p>
     <p id="lastBk"></p>
     <div class="acts"><button type="button" id="expBtn">Zapisz kopię</button><button type="button" id="impBtn">Wczytaj kopię</button></div>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
 </form></dialog>
-
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DAY=864e5,COLW=46,DAYS=window.innerWidth<600?14:28;
+const DAY=864e5,COLW=46,SMALL=window.innerWidth<600;
 const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/DAY};
 const ds=n=>new Date(n*DAY).toISOString().slice(0,10);
 const now=new Date(),TODAY=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/DAY;
-const WD=['nd','pn','wt','śr','cz','pt','sb'],MON=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
-const fmt=n=>{const d=new Date(n*DAY);return d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+const WD=['nd','pn','wt','śr','cz','pt','sb'],WDL=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+const MON=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+const LOC=['styczniu','lutym','marcu','kwietniu','maju','czerwcu','lipcu','sierpniu','wrześniu','październiku','listopadzie','grudniu'];
+const MONL=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+const ymd=n=>{const d=new Date(n*DAY);return[d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCDay()]};
+const fmt=n=>{const[,m,d]=ymd(n);return d+' '+MON[m]};
+const fmtY=n=>{const[y,m,d]=ymd(n);return d+' '+MON[m]+' '+y};
+const mStart=(y,m)=>Date.UTC(y,m,1)/DAY;
 const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce':k+' nocy';
+const plural=(k,a,b,c)=>k===1?k+' '+a:(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' '+b:k+' '+c;
+const zl=x=>(Math.round((+x||0)*100)/100).toLocaleString('pl-PL',{maximumFractionDigits:2})+' zł';
+const pct=x=>Math.round((x||0)*100)+'%';
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
 const COLS=['#ffc89a','#b8e0c2','#c9d4ff','#ffd1e3','#fbe38e','#c6ecef','#e2cdf7','#f7c6b0'];
 const col=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
+const norm=s=>String(s||'').trim().toLowerCase();
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
-let B=[],N=8,start=TODAY-2,filter='now',db=null,mode='wait',editing=null,delArm=false;
+let B=[],C=[],N=8,CFG={price:0,longN:0,longP:0,loyN:0,loyP:0,sibP:0};
+let view='grafik',rmode='2w',start=TODAY-2,DAYS=SMALL?14:28,filter='now',editing=null,delArm=false;
+let mY=ymd(TODAY)[0],mM=ymd(TODAY)[1],selDay=TODAY,catEditing=null,cDelArm=false;
 
-/* ---------- storage ---------- */
+/* ---------- zapis ---------- */
 const LS='kocihotel-v1';
-function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');B=o.b||[];N=o.n||8}catch(e){}}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({b:B,n:N}))}catch(e){}}
-async function putBooking(b){if(mode==='db')await db.doc('bookings/'+b.id).set(b);else{B=B.filter(x=>x.id!==b.id).concat(b);lsSave();render()}}
-async function delBooking(id){if(mode==='db')await db.doc('bookings/'+id).delete();else{B=B.filter(x=>x.id!==id);lsSave();render()}}
-async function putN(n){if(mode==='db')await db.doc('config/main').set({places:n});else{N=n;lsSave();render()}}
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');B=o.b||[];N=o.n||8;C=o.c||[];CFG={...CFG,...(o.cfg||{})}}catch(e){}migrate()}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({v:2,b:B,n:N,c:C,cfg:CFG}));return true}catch(e){banner('Nie udało się zapisać danych w pamięci telefonu.');return false}}
+function findCat(name,owner){return C.find(c=>norm(c.name)===norm(name)&&norm(c.owner)===norm(owner))}
+function ensureCat(name,owner,phone){let c=findCat(name,owner);
+  if(!c){c={id:uid('k'),name:name.trim(),owner:owner.trim(),phone:phone||'',created:new Date().toISOString()};C.push(c)}
+  else if(!c.phone&&phone)c.phone=phone;
+  return c}
+function migrate(){for(const b of B){if(!b.catId||!C.find(c=>c.id===b.catId))b.catId=ensureCat(b.cat||'?',b.owner||'?',b.phone).id}}
+const catOf=b=>C.find(c=>c.id===b.catId);
 
 function banner(t){$('banner').innerHTML=t?'<div class="banner">'+t+'</div>':''}
 
-/* ---------- logic ---------- */
-const overlaps=(a,b)=>a.place===b.place&&dn(a.from)<dn(b.to)&&dn(b.from)<dn(a.to);
+/* ---------- logika ---------- */
+const overlaps=(a,b)=>+a.place===+b.place&&dn(a.from)<dn(b.to)&&dn(b.from)<dn(a.to);
 function conflicts(c){return B.filter(b=>b.id!==c.id&&overlaps(b,c))}
 function onDay(d){return B.filter(b=>dn(b.from)<=d&&d<dn(b.to))}
+function calc(b){const n=Math.max(0,dn(b.to)-dn(b.from)),price=num(b.price),base=n*price,disc=Math.min(100,Math.max(0,num(b.disc))),
+  dAmt=Math.round(base*disc)/100,extra=num(b.extra),total=Math.round((base-dAmt+extra)*100)/100,paid=num(b.paid);
+  return{n,price,base,disc,dAmt,extra,total,paid,due:Math.round((total-paid)*100)/100,priced:price>0||extra>0}}
+function payState(b){const k=calc(b);if(!k.priced)return'';if(k.due<=0.005)return'<span class="pay ok">opłacone</span>';
+  if(k.paid>0)return'<span class="pay part">zaliczka, zostało '+zl(k.due)+'</span>';return'<span class="pay no">do zapłaty '+zl(k.due)+'</span>'}
+/* noce kota w danym roku (opcjonalnie tylko przed dniem 'before') */
+function catNightsYear(catId,y,before,exclude){const a0=mStart(y,0),a1=Math.min(mStart(y+1,0),before??Infinity);let s=0;
+  for(const b of B){if(b.catId!==catId||b.id===exclude)continue;s+=Math.max(0,Math.min(dn(b.to),a1)-Math.max(dn(b.from),a0))}return s}
+function suggest(d){ // d: {id,catId,owner,from,to}
+  const out=[];if(!d.from||!d.to||dn(d.to)<=dn(d.from))return{p:0,why:''};
+  const n=dn(d.to)-dn(d.from),cat=d.catId&&C.find(c=>c.id===d.catId);
+  if(cat&&num(cat.disc)>0)out.push([num(cat.disc),'stały rabat kota']);
+  if(CFG.longN>0&&CFG.longP>0&&n>=CFG.longN)out.push([CFG.longP,'długi pobyt (od '+nights(CFG.longN)+')']);
+  if(cat&&CFG.loyN>0&&CFG.loyP>0){const y=ymd(dn(d.from))[0],k=catNightsYear(cat.id,y,dn(d.from),d.id);if(k>=CFG.loyN)out.push([CFG.loyP,'stały gość ('+nights(k)+' w '+y+')'])}
+  if(CFG.sibP>0&&d.owner){const sib=B.find(b=>b.id!==d.id&&norm(b.owner)===norm(d.owner)&&b.catId!==d.catId&&dn(b.from)<dn(d.to)&&dn(d.from)<dn(b.to));
+    if(sib)out.push([CFG.sibP,'kolejny kot właściciela (z '+sib.cat+')'])}
+  if(!out.length)return{p:0,why:''};out.sort((a,b)=>b[0]-a[0]);return{p:out[0][0],why:out[0][1]}}
+function revenueIn(b,a0,a1){const k=calc(b);if(!k.n)return 0;return k.total*Math.max(0,Math.min(dn(b.to),a1)-Math.max(dn(b.from),a0))/k.n}
+function nightsIn(b,a0,a1){return Math.max(0,Math.min(dn(b.to),a1)-Math.max(dn(b.from),a0))}
 
-/* ---------- render ---------- */
+/* ---------- widoki ---------- */
+function show(v){view=v;document.querySelectorAll('.tabbar button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);render();window.scrollTo(0,0)}
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+
 function render(){
   const occ=onDay(TODAY).length,arr=B.filter(b=>dn(b.from)===TODAY).length,dep=B.filter(b=>dn(b.to)===TODAY).length;
-  $('stats').innerHTML=mode==='wait'?'Ładowanie…':`<span><b>${occ}/${N}</b>miejsc zajętych dziś</span><span><b>${arr}</b>przyjazdy</span><span><b>${dep}</b>wyjazdy</span>`;
-  $('range').textContent=fmt(start)+' – '+fmt(start+DAYS-1)+' '+new Date((start+DAYS-1)*DAY).getUTCFullYear();
+  const[y,m]=ymd(TODAY),m0=mStart(y,m),m1=mStart(y,m+1),rev=B.reduce((s,b)=>s+revenueIn(b,m0,m1),0);
+  $('stats').innerHTML=`<span><b>${occ}/${N}</b>zajęte dziś</span><span><b>${arr}</b>${arr===1?'przyjazd':'przyjazdy'}</span><span><b>${dep}</b>${dep===1?'wyjazd':'wyjazdy'}</span><span><b>${zl(rev).replace(' zł','')}</b>zł w ${LOC[m]}</span>`;
+  if(view==='grafik')renderGrid();if(view==='miesiac')renderMonth();if(view==='koty')renderCats();if(view==='stat')renderStats();
+  fillDatalists();
+}
+
+/* ---- grafik ---- */
+function renderGrid(){
+  if(rmode==='m'){const[y,m]=ymd(start);start=mStart(y,m);DAYS=mStart(y,m+1)-start;$('range').textContent=MONL[m]+' '+y}
+  else{DAYS=SMALL?14:28;$('range').textContent=fmt(start)+' – '+fmt(start+DAYS-1)+' '+ymd(start+DAYS-1)[0]}
   const g=$('grid');g.style.gridTemplateColumns=`92px repeat(${DAYS},${COLW}px)`;
   let h='<div class="hd pl" style="border-bottom:1.5px solid var(--line)">Miejsce</div>';
-  for(let i=0;i<DAYS;i++){const d=start+i,w=new Date(d*DAY).getUTCDay();
-    h+=`<div class="hd${w===0||w===6?' we':''}${d===TODAY?' td':''}">${WD[w]}<b>${new Date(d*DAY).getUTCDate()}</b></div>`}
+  for(let i=0;i<DAYS;i++){const d=start+i,w=ymd(d)[3];
+    h+=`<div class="hd${w===0||w===6?' we':''}${d===TODAY?' td':''}">${WD[w]}<b>${ymd(d)[2]}</b></div>`}
   const maxP=Math.max(N,...B.map(b=>+b.place||0));
   for(let p=1;p<=maxP;p++){
     h+=`<div class="pl" style="grid-row:${p+1}">${p>N?'⚠ ':''}Miejsce ${p}</div>`;
-    for(let i=0;i<DAYS;i++){const d=start+i,w=new Date(d*DAY).getUTCDay();
+    for(let i=0;i<DAYS;i++){const d=start+i,w=ymd(d)[3];
       h+=`<button class="cell${w===0||w===6?' we':''}${d===TODAY?' td':''}" style="grid-row:${p+1};grid-column:${i+2}" data-p="${p}" data-d="${d}" aria-label="Miejsce ${p}, ${fmt(d)}: dodaj"></button>`}
   }
   for(const b of B){const p=+b.place,a=dn(b.from),z=dn(b.to);
     if(z<=start||a>=start+DAYS||!p)continue;
     const s=Math.max(a,start),e=Math.min(z,start+DAYS);
     const left=92+(s-start)*COLW+(a>=start?COLW/2:0)+2,right=92+(e-start)*COLW+(z<=start+DAYS?COLW/2:0)-2;
-    const top=36+(p-1)*54+6;
-    h+=`<button class="bar" data-id="${esc(b.id)}" style="left:${left}px;width:${Math.max(right-left,30)}px;top:${top}px;background:${col(b.cat+b.owner)}" title="${esc(b.cat)} (${esc(b.owner)})"><b>${esc(b.cat)}</b><span>${esc(b.owner)}</span></button>`}
+    const k=calc(b),due=k.priced&&k.due>0.005;
+    h+=`<button class="bar" data-id="${esc(b.id)}" data-p="${p}" style="left:${left}px;width:${Math.max(right-left,30)}px;top:${36+(p-1)*54+6}px;background:${col(b.catId||b.cat+b.owner)}" title="${esc(b.cat)} (${esc(b.owner)})"><b>${due?'💰 ':''}${esc(b.cat)}</b><span>${esc(b.owner)}</span></button>`}
   g.innerHTML=h;
-  // align top offset with real header height
-  const hd=g.querySelector('.hd:nth-child(2)');if(hd){const off=hd.offsetHeight;g.querySelectorAll('.bar').forEach(el=>{const p=+B.find(x=>x.id===el.dataset.id).place;el.style.top=(off+(p-1)*54+6)+'px'})}
+  const hd=g.querySelector('.hd:nth-child(2)');if(hd){const off=hd.offsetHeight;g.querySelectorAll('.bar').forEach(el=>el.style.top=(off+(el.dataset.p-1)*54+6)+'px')}
   renderList();
 }
 function renderList(){
-  const q=$('q').value.trim().toLowerCase();
-  let L=B.filter(b=>filter==='now'?dn(b.to)>=TODAY:dn(b.to)<TODAY);
-  if(q)L=L.filter(b=>[b.cat,b.owner,b.phone,b.notes].join(' ').toLowerCase().includes(q));
-  L.sort((a,b)=>filter==='now'?dn(a.from)-dn(b.from):dn(b.from)-dn(a.from));
-  if(mode==='wait'){$('list').innerHTML='<div class="empty">Wczytuję rezerwacje…</div>';return}
-  if(!L.length){$('list').innerHTML=`<div class="empty">${q?'Nic nie znaleziono.':filter==='now'?'Brak nadchodzących pobytów. Dodaj pierwszą rezerwację przyciskiem „+ Nowa rezerwacja”.':'Brak zakończonych pobytów.'}</div>`;return}
-  $('list').innerHTML=L.map(b=>{const a=dn(b.from),z=dn(b.to),here=a<=TODAY&&TODAY<z;
-    return `<button class="item" data-id="${esc(b.id)}"><span class="dot" style="background:${col(b.cat+b.owner)}"></span>
-    <span class="who"><b>${esc(b.cat)}</b>${here?' · <span style="color:var(--ok);font-weight:700">jest u nas</span>':''}<div>${esc(b.owner)}${b.phone?' · '+esc(b.phone):''}</div>${b.notes?'<div>'+esc(b.notes)+'</div>':''}</span>
-    <span class="when">Miejsce ${esc(b.place)}<div>${fmt(a)} – ${fmt(z)} · ${nights(z-a)}</div></span></button>`}).join('');
+  const q=norm($('q').value);
+  let L=B.filter(b=>filter==='now'?dn(b.to)>=TODAY:filter==='past'?dn(b.to)<TODAY:calc(b).priced&&calc(b).due>0.005);
+  if(q)L=L.filter(b=>norm([b.cat,b.owner,b.phone,b.notes].join(' ')).includes(q));
+  L.sort((a,b)=>filter==='past'?dn(b.from)-dn(a.from):dn(a.from)-dn(b.from));
+  if(!L.length){$('list').innerHTML=`<div class="empty">${q?'Nic nie znaleziono.':filter==='now'?'Brak nadchodzących pobytów. Dodaj pierwszą rezerwację przyciskiem „+ Nowa rezerwacja”.':filter==='unpaid'?'Wszystko opłacone. 🎉':'Brak zakończonych pobytów.'}</div>`;return}
+  let sumDue=0;
+  const html=L.map(b=>{const a=dn(b.from),z=dn(b.to),here=a<=TODAY&&TODAY<z,k=calc(b);if(k.priced&&k.due>0)sumDue+=k.due;
+    return `<button class="item" data-id="${esc(b.id)}"><span class="dot" style="background:${col(b.catId||b.cat+b.owner)}"></span>
+    <span class="who"><b>${esc(b.cat)}</b>${here?' · <span style="color:var(--ok);font-weight:700">jest u nas</span>':''}${payState(b)}<div>${esc(b.owner)}${b.phone?' · '+esc(b.phone):''}</div>${b.notes?'<div>'+esc(b.notes)+'</div>':''}</span>
+    <span class="when">Miejsce ${esc(b.place)}<div>${fmt(a)} – ${fmt(z)} · ${nights(z-a)}</div>${k.priced?'<div class="money">'+zl(k.total)+'</div>':''}</span></button>`}).join('');
+  $('list').innerHTML=(filter==='unpaid'?`<div class="msg bad" style="margin:0 0 10px">Razem do zapłaty: ${zl(sumDue)}</div>`:'')+html;
 }
 
-/* ---------- form ---------- */
+/* ---- miesiąc ---- */
+function heat(o){if(!o)return'';const f=o/N;return f>=1?' full':f>=.66?' h3':f>=.33?' h2':' h1'}
+function renderMonth(){
+  const m0=mStart(mY,mM),m1=mStart(mY,mM+1),days=m1-m0;
+  $('mLbl').textContent=MONL[mM]+' '+mY;
+  let nts=0,rev=0;for(const b of B){nts+=nightsIn(b,m0,m1);rev+=revenueIn(b,m0,m1)}
+  const arr=B.filter(b=>dn(b.from)>=m0&&dn(b.from)<m1).length;
+  let full=0;for(let d=m0;d<m1;d++)if(onDay(d).length>=N)full++;
+  $('mSum').innerHTML=`<span><b>${pct(nts/(N*days))}</b>obłożenia</span><span><b>${nts}</b>kotonocy</span><span><b>${arr}</b>${plural(arr,'przyjazd','przyjazdy','przyjazdów').replace(/^\d+ /,'')}</span><span><b>${zl(rev).replace(' zł','')}</b>zł</span>${full?`<span><b>${full}</b>${plural(full,'dzień','dni','dni').replace(/^\d+ /,'')} bez wolnych miejsc</span>`:''}`;
+  let h=['pn','wt','śr','cz','pt','sb','nd'].map(w=>`<div class="wd">${w}</div>`).join('');
+  const lead=(ymd(m0)[3]+6)%7;
+  for(let d=m0-lead;d<m1||((d-m0+lead)%7);d++){
+    const L=onDay(d),o=L.length,a=B.filter(b=>dn(b.from)===d).length,z=B.filter(b=>dn(b.to)===d).length,out=d<m0||d>=m1;
+    const pills=L.slice(0,SMALL?2:3).map(b=>`<span class="pill" style="background:${col(b.catId||b.cat+b.owner)}">${esc(b.cat)}</span>`).join('')+(L.length>(SMALL?2:3)?`<span class="ad">+${L.length-(SMALL?2:3)}</span>`:'');
+    h+=`<button class="day${heat(o)}${out?' out':''}${d===TODAY?' td':''}${d===selDay?' sel':''}" data-d="${d}" aria-label="${fmt(d)}: zajęte ${o} z ${N}"><span class="n">${ymd(d)[2]}</span>${pills}<span class="ad">${a?'↘'+a+' ':''}${z?'↗'+z:''}</span><span class="o">${o}/${N}</span></button>`}
+  $('mGrid').innerHTML=h;
+  $('mLegend').innerHTML='Obłożenie: <span><i class="day h1" style="min-height:0"></i>do 1/3</span><span><i class="day h2" style="min-height:0"></i>do 2/3</span><span><i class="day h3" style="min-height:0"></i>prawie pełno</span><span><i class="day full" style="min-height:0"></i>brak miejsc</span><span>↘ przyjazdy ↗ wyjazdy</span>';
+  renderDay();
+}
+function renderDay(){const d=selDay,L=onDay(d),A=B.filter(b=>dn(b.from)===d),Z=B.filter(b=>dn(b.to)===d);
+  const li=b=>`<li><a href="#" data-id="${esc(b.id)}"><b>${esc(b.cat)}</b></a> (${esc(b.owner)}), miejsce ${b.place}${catOf(b)?.meds?' · 💊 '+esc(catOf(b).meds):''}${catOf(b)?.food?' · 🍽 '+esc(catOf(b).food):''}</li>`;
+  $('dayInfo').innerHTML=`<h3>${WDL[ymd(d)[3]]}, ${fmtY(d)}</h3>
+   <div><b>${L.length}/${N}</b> zajęte, wolnych miejsc: <b>${Math.max(0,N-L.length)}</b></div>
+   ${A.length?'<div style="margin-top:8px"><b>Przyjazdy</b><ul>'+A.map(li).join('')+'</ul></div>':''}
+   ${Z.length?'<div><b>Wyjazdy</b><ul>'+Z.map(b=>li(b).replace('</li>',' '+payState(b)+'</li>')).join('')+'</ul></div>':''}
+   ${L.length?'<div><b>W hotelu</b><ul>'+L.map(li).join('')+'</ul></div>':'<p class="hint">Nikogo nie ma w hotelu.</p>'}
+   <div class="acts" style="justify-content:flex-start"><button class="pri" id="dayAdd">+ Rezerwacja od tego dnia</button></div>`;
+  $('dayAdd').onclick=()=>openForm(null,null,d);
+}
+$('mGrid').addEventListener('click',e=>{const t=e.target.closest('.day');if(!t)return;selDay=+t.dataset.d;const[y,m]=ymd(selDay);if(y!==mY||m!==mM){mY=y;mM=m}renderMonth();$('dayInfo').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('dayInfo').addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(a){e.preventDefault();openForm(B.find(b=>b.id===a.dataset.id))}});
+$('mPrev').onclick=()=>{mM--;if(mM<0){mM=11;mY--}renderMonth()};$('mNext').onclick=()=>{mM++;if(mM>11){mM=0;mY++}renderMonth()};
+$('mToday').onclick=()=>{[mY,mM]=ymd(TODAY);selDay=TODAY;renderMonth()};
+
+/* ---- koty ---- */
+function catStats(c){const L=B.filter(b=>b.catId===c.id),y=ymd(TODAY)[0];
+  return{stays:L.length,ny:catNightsYear(c.id,y),spent:L.filter(b=>dn(b.from)<=TODAY).reduce((s,b)=>s+calc(b).total,0),
+    next:L.filter(b=>dn(b.to)>TODAY).sort((a,b)=>dn(a.from)-dn(b.from))[0],last:L.filter(b=>dn(b.from)<=TODAY).sort((a,b)=>dn(b.from)-dn(a.from))[0]}}
+function renderCats(){const q=norm($('cq').value),y=ymd(TODAY)[0];
+  let L=C.filter(c=>!q||norm([c.name,c.owner,c.phone,c.email,c.breed].join(' ')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+  if(!L.length){$('catList').innerHTML=`<div class="empty">${q?'Nic nie znaleziono.':'Kartoteka jest pusta. Koty dopisują się same przy rezerwacji albo dodaj je przyciskiem „+ Nowy kot”.'}</div>`;return}
+  $('catList').innerHTML=L.map(c=>{const s=catStats(c),vac=c.vacc&&dn(c.vacc)<TODAY;
+    return `<button class="item" data-id="${esc(c.id)}"><span class="dot" style="background:${col(c.id)}"></span>
+    <span class="who"><b>${esc(c.name)}</b>${num(c.disc)>0?' <span class="pay ok">rabat '+num(c.disc)+'%</span>':''}${vac?' <span class="pay no">szczepienie nieważne</span>':''}<div>${esc(c.owner)}${c.phone?' · '+esc(c.phone):''}</div>
+    <div>${plural(s.stays,'pobyt','pobyty','pobytów')} · ${nights(s.ny)} w ${y}${s.next?' · następny '+fmt(dn(s.next.from)):''}</div></span>
+    <span class="when money">${zl(s.spent)}<div>łącznie</div></span></button>`}).join('');
+}
+$('cq').addEventListener('input',renderCats);
+$('catList').addEventListener('click',e=>{const it=e.target.closest('.item');if(it)openCat(C.find(c=>c.id===it.dataset.id))});
+$('addCat').onclick=()=>openCat(null);
+const CF=['name','owner','phone','email','breed','born','vacc','disc','food','meds','notes'];
+function openCat(c){catEditing=c;cDelArm=false;$('cDel').textContent='Usuń';$('cDel').style.display=c?'':'none';$('cBook').style.display=c?'':'none';
+  $('cT').textContent=c?c.name:'Nowy kot';CF.forEach(k=>$('c_'+k).value=c?.[k]??'');$('c_msg').innerHTML='';
+  let h='';if(c){const L=B.filter(b=>b.catId===c.id).sort((a,b)=>dn(b.from)-dn(a.from));
+    if(L.length){const Y={};for(const b of L){for(let d=dn(b.from);d<dn(b.to);d++){const y=ymd(d)[0];(Y[y]=Y[y]||{n:0,z:0}).n++}const y0=ymd(dn(b.from))[0];(Y[y0]=Y[y0]||{n:0,z:0}).z+=calc(b).total}
+      h='<h3 style="font-family:Fredoka;font-weight:600;margin:10px 0 4px">Pobyty</h3><div class="yr">'+Object.keys(Y).sort().reverse().map(y=>`<span>${y}: ${nights(Y[y].n)} · ${zl(Y[y].z)}</span>`).join('')+'</div>'+
+      '<ul class="hist">'+L.map(b=>`<li><a href="#" data-id="${esc(b.id)}">${fmtY(dn(b.from))} – ${fmt(dn(b.to))}</a><span>${nights(calc(b).n)}${calc(b).priced?' · '+zl(calc(b).total):''} ${payState(b)}</span></li>`).join('')+'</ul>'}
+    else h='<p class="hint">Ten kot nie ma jeszcze pobytów.</p>'}
+  $('c_hist').innerHTML=h;$('cdlg').showModal();if(!c)$('c_name').focus()}
+$('c_hist').addEventListener('click',e=>{const a=e.target.closest('a[data-id]');if(a){e.preventDefault();$('cdlg').close();openForm(B.find(b=>b.id===a.dataset.id))}});
+$('cCancel').onclick=()=>$('cdlg').close();
+$('cBook').onclick=()=>{const c=catEditing;$('cdlg').close();openForm(null,null,null,c)};
+$('cDel').onclick=()=>{const c=catEditing,k=B.filter(b=>b.catId===c.id).length;
+  if(k){$('c_msg').innerHTML=`<div class="msg bad">Ten kot ma ${plural(k,'pobyt','pobyty','pobytów')}. Najpierw usuń jego rezerwacje.</div>`;return}
+  if(!cDelArm){cDelArm=true;$('cDel').textContent='Na pewno usunąć?';return}
+  C=C.filter(x=>x.id!==c.id);lsSave();$('cdlg').close();render()};
+$('cfrm').addEventListener('submit',e=>{e.preventDefault();const v={};CF.forEach(k=>v[k]=$('c_'+k).value.trim());
+  if(!v.name||!v.owner){$('c_msg').innerHTML='<div class="msg bad">Wpisz imię kota i właściciela.</div>';return}
+  const dup=findCat(v.name,v.owner);if(dup&&dup!==catEditing){$('c_msg').innerHTML='<div class="msg bad">Taki kot z tym właścicielem już jest w kartotece.</div>';return}
+  v.disc=v.disc===''?'':Math.min(100,Math.max(0,num(v.disc)));
+  if(catEditing){Object.assign(catEditing,v);for(const b of B)if(b.catId===catEditing.id){b.cat=v.name;b.owner=v.owner;if(v.phone)b.phone=v.phone}}
+  else C.push({id:uid('k'),...v,created:new Date().toISOString()});
+  lsSave();$('cdlg').close();render()});
+
+/* ---------- formularz rezerwacji ---------- */
+function fillDatalists(){$('catNames').innerHTML=C.map(c=>`<option value="${esc(c.name)}">${esc(c.owner)}</option>`).join('');
+  $('ownerNames').innerHTML=[...new Set(C.map(c=>c.owner))].map(o=>`<option value="${esc(o)}"></option>`).join('')}
 function fillPlaces(sel){
   const c={id:editing?.id,from:$('f_from').value,to:$('f_to').value};
   const valid=c.from&&c.to&&dn(c.to)>dn(c.from);
@@ -223,7 +520,7 @@ function fillPlaces(sel){
   $('f_place').innerHTML=h;
   if(sel)$('f_place').value=sel;
   if(valid&&$('f_place').selectedOptions[0]?.disabled){const f=[...$('f_place').options].find(o=>!o.disabled);if(f)$('f_place').value=f.value}
-  check();
+  check();upd();
 }
 function check(){
   const m=$('f_msg'),c={id:editing?.id,from:$('f_from').value,to:$('f_to').value,place:+$('f_place').value};
@@ -235,67 +532,164 @@ function check(){
   if(k.length){m.innerHTML='<div class="msg bad">Miejsce '+c.place+' jest zajęte: '+k.map(b=>esc(b.cat)+' ('+fmt(dn(b.from))+' – '+fmt(dn(b.to))+')').join(', ')+'</div>';return false}
   m.innerHTML=`<div class="msg ok">${nights(dn(c.to)-dn(c.from))}. Wolnych miejsc w tym terminie: ${free} z ${N}.</div>`;return true
 }
-function openForm(b,place,day){
-  if(mode==='wait')return;
+function draft(){const name=$('f_cat').value,owner=$('f_owner').value,cat=findCat(name,owner);
+  return{id:editing?.id,catId:cat?.id,cat:name,owner,from:$('f_from').value,to:$('f_to').value,price:$('f_price').value,disc:$('f_disc').value,extra:$('f_extra').value,paid:$('f_paid').value}}
+function upd(){const d=draft(),s=suggest(d);
+  if(!$('f_disc').dataset.manual)$('f_disc').value=s.p||'';
+  const cat=d.catId&&C.find(c=>c.id===d.catId);
+  let info='';if(cat){const bits=[];if(cat.food)bits.push('🍽 '+esc(cat.food));if(cat.meds)bits.push('💊 '+esc(cat.meds));if(cat.notes)bits.push('📝 '+esc(cat.notes));
+    if(cat.vacc&&d.to&&dn(cat.vacc)<dn(d.to))bits.push('<b style="color:var(--bad)">⚠ Szczepienie ważne tylko do '+fmtY(dn(cat.vacc))+'</b>');
+    const k=catNightsYear(cat.id,ymd(TODAY)[0],null,d.id);info='<b>Stały gość</b>: '+nights(k)+' w tym roku'+(bits.length?'<br>'+bits.join('<br>'):'')}
+  else if(d.cat&&d.owner)info='Nowy kot, dopiszę go do kartoteki.';
+  $('f_catinfo').innerHTML=info;
+  const k=calc(d);
+  if(!d.from||!d.to||!k.n){$('f_calc').innerHTML='Wybierz daty, żeby policzyć kwotę.';return}
+  if(!(k.price>0)&&!k.extra){$('f_calc').innerHTML='Wpisz cenę za noc'+(CFG.price?'':' (domyślną ustawisz w Ustawieniach)')+'.';return}
+  const diff=s.p&&num(d.disc)!==s.p;
+  $('f_calc').innerHTML=`<div><span>${nights(k.n)} × ${zl(k.price)}</span><span class="money">${zl(k.base)}</span></div>
+   ${k.disc?`<div><span>Rabat ${k.disc}%</span><span class="money">− ${zl(k.dAmt)}</span></div>`:''}
+   ${k.extra?`<div><span>Dopłaty${$('f_extraN').value?' ('+esc($('f_extraN').value)+')':''}</span><span class="money">+ ${zl(k.extra)}</span></div>`:''}
+   <div class="tot"><span>Razem</span><span class="money">${zl(k.total)}</span></div>
+   ${k.paid?`<div><span>Wpłacono</span><span class="money">${zl(k.paid)}</span></div><div class="tot"><span>${k.due>0?'Zostało do zapłaty':k.due<0?'Nadpłata':'Opłacone w całości'}</span><span class="money">${zl(Math.abs(k.due))}</span></div>`:''}
+   ${s.p?`<span class="why">Proponowany rabat: ${s.p}% (${esc(s.why)})${diff?' <button type="button" id="applyDisc" style="min-height:32px;padding:0 10px;margin-left:6px">Zastosuj</button>':''}</span>`:''}`;
+  const ab=$('applyDisc');if(ab)ab.onclick=()=>{$('f_disc').value=s.p;delete $('f_disc').dataset.manual;upd()};
+}
+function openForm(b,place,day,cat){
   editing=b||null;delArm=false;$('delBtn').textContent='Usuń';
   $('dlgT').textContent=b?'Zmień rezerwację':'Nowa rezerwacja';
   $('delBtn').style.display=b?'':'none';
-  $('f_cat').value=b?.cat||'';$('f_owner').value=b?.owner||'';$('f_phone').value=b?.phone||'';$('f_notes').value=b?.notes||'';
+  $('f_cat').value=b?.cat||cat?.name||'';$('f_owner').value=b?.owner||cat?.owner||'';$('f_phone').value=b?.phone||cat?.phone||'';$('f_notes').value=b?.notes||'';
   const d=day??TODAY;$('f_from').value=b?.from||ds(d);$('f_to').value=b?.to||ds(d+1);
+  $('f_price').value=b?(b.price??''):(CFG.price||'');$('f_extra').value=b?.extra||'';$('f_extraN').value=b?.extraN||'';$('f_paid').value=b?.paid||'';
+  if(b&&b.disc!==undefined&&b.disc!==''){$('f_disc').value=b.disc;$('f_disc').dataset.manual='1'}else{$('f_disc').value='';delete $('f_disc').dataset.manual}
   fillPlaces(b?.place||place||1);
-  $('dlg').showModal();if(!b)$('f_cat').focus();
+  $('dlg').showModal();if(!b&&!cat)$('f_cat').focus();
 }
 ['f_from','f_to'].forEach(id=>$(id).addEventListener('change',()=>{
   if(id==='f_from'&&$('f_to').value&&dn($('f_to').value)<=dn($('f_from').value))$('f_to').value=ds(dn($('f_from').value)+1);
   fillPlaces($('f_place').value)}));
 $('f_place').addEventListener('change',check);
+['f_price','f_extra','f_paid','f_extraN','f_owner'].forEach(id=>$(id).addEventListener('input',upd));
+$('f_disc').addEventListener('input',()=>{$('f_disc').dataset.manual='1';upd()});
+$('f_cat').addEventListener('input',()=>{const L=C.filter(c=>norm(c.name)===norm($('f_cat').value));
+  if(L.length===1&&!$('f_owner').value){$('f_owner').value=L[0].owner;if(!$('f_phone').value)$('f_phone').value=L[0].phone||''}upd()});
+$('f_owner').addEventListener('change',()=>{const c=findCat($('f_cat').value,$('f_owner').value);if(c&&!$('f_phone').value)$('f_phone').value=c.phone||'';upd()});
 $('cancelBtn').onclick=()=>$('dlg').close();
-$('delBtn').onclick=async()=>{
+$('delBtn').onclick=()=>{
   if(!delArm){delArm=true;$('delBtn').textContent='Na pewno usunąć?';return}
-  try{await delBooking(editing.id);$('dlg').close()}catch(e){$('f_msg').innerHTML='<div class="msg bad">Nie udało się usunąć. Spróbuj ponownie.</div>'}
-};
-$('frm').addEventListener('submit',async e=>{
+  B=B.filter(x=>x.id!==editing.id);lsSave();$('dlg').close();render()};
+$('frm').addEventListener('submit',e=>{
   e.preventDefault();
-  const b={id:editing?.id||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
+  const b={...(editing||{}),id:editing?.id||uid('r'),
     cat:$('f_cat').value.trim(),owner:$('f_owner').value.trim(),phone:$('f_phone').value.trim(),
     from:$('f_from').value,to:$('f_to').value,place:+$('f_place').value,notes:$('f_notes').value.trim(),
+    price:$('f_price').value===''?'':num($('f_price').value),disc:$('f_disc').value===''?'':Math.min(100,Math.max(0,num($('f_disc').value))),
+    extra:$('f_extra').value===''?'':num($('f_extra').value),extraN:$('f_extraN').value.trim(),paid:$('f_paid').value===''?'':num($('f_paid').value),
     created:editing?.created||new Date().toISOString()};
   if(!b.cat||!b.owner){$('f_msg').innerHTML='<div class="msg bad">Wpisz imię kota i właściciela.</div>';return}
   if(!b.from||!b.to){$('f_msg').innerHTML='<div class="msg bad">Wybierz daty przyjazdu i wyjazdu.</div>';return}
   if(!check())return;
-  $('saveBtn').disabled=true;
-  try{await putBooking(b);$('dlg').close();if(dn(b.from)<start||dn(b.from)>=start+DAYS){start=dn(b.from)-2;render()}}
-  catch(err){$('f_msg').innerHTML='<div class="msg bad">Nie udało się zapisać. Sprawdź internet i spróbuj ponownie.</div>'}
-  $('saveBtn').disabled=false;
+  b.catId=ensureCat(b.cat,b.owner,b.phone).id;
+  B=B.filter(x=>x.id!==b.id).concat(b);lsSave();$('dlg').close();
+  if(view==='grafik'&&(dn(b.from)<start||dn(b.from)>=start+DAYS)){if(rmode==='m')start=dn(b.from);else start=dn(b.from)-2}
+  render();
 });
 
-/* ---------- settings ---------- */
-$('setBtn').onclick=()=>{if(mode==='wait')return;$('s_n').value=N;$('s_msg').innerHTML='';$('sdlg').showModal()};
+/* ---------- statystyki ---------- */
+function period(){const v=$('sPer').value,[y,m]=ymd(TODAY);$('sCustom').hidden=v!=='c';
+  if(v[0]==='m'){const k=+v.slice(1),a=mStart(y,m+k),[yy,mm]=ymd(a);return[a,mStart(yy,mm+1),MONL[mm]+' '+yy]}
+  if(v[0]==='y'){const yy=y+(+v.slice(1));return[mStart(yy,0),mStart(yy+1,0),'rok '+yy]}
+  const f=$('sFrom').value,t=$('sTo').value;if(f&&t&&dn(t)>=dn(f))return[dn(f),dn(t)+1,fmtY(dn(f))+' – '+fmtY(dn(t))];
+  if(!f){$('sFrom').value=ds(mStart(y,m));$('sTo').value=ds(mStart(y,m+1)-1)}return[dn($('sFrom').value),dn($('sTo').value)+1,'']}
+function bars(data,fmtV,cls){const mx=Math.max(...data.map(d=>d.v),0);let mi=-1;if(mx>0)mi=data.findIndex(d=>d.v===mx);
+  return `<div class="chart ${cls||''}">`+data.map((d,i)=>`<button type="button" class="c${i===mi?' max':''}${d.dim?' dim':''}" title="${esc(d.l)}: ${esc(fmtV(d.v))}"><em style="bottom:${mx?(d.v>0?Math.max(2,d.v/mx*100):0):0}%">${esc(fmtV(d.v))}</em><i style="height:${mx?(d.v>0?Math.max(2,d.v/mx*100):0):0}%"></i></button>`).join('')+
+   '</div><div class="xl">'+data.map(d=>`<span>${esc(d.s||d.l)}</span>`).join('')+'</div>'}
+function renderStats(){
+  const[a0,a1,label]=period(),D=a1-a0;
+  let nts=0,rev=0,pn=0;const cats={};
+  for(const b of B){const k=nightsIn(b,a0,a1);if(!k)continue;nts+=k;const r=revenueIn(b,a0,a1);rev+=r;if(calc(b).priced)pn+=k;const c=(cats[b.catId]=cats[b.catId]||{n:0,r:0,s:0});c.n+=k;c.r+=r}
+  const arr=B.filter(b=>dn(b.from)>=a0&&dn(b.from)<a1);arr.forEach(b=>cats[b.catId]&&cats[b.catId].s++);
+  const avgLen=arr.length?arr.reduce((s,b)=>s+calc(b).n,0)/arr.length:0;
+  const discGiven=arr.reduce((s,b)=>s+calc(b).dAmt,0),due=arr.reduce((s,b)=>{const k=calc(b);return s+(k.priced&&k.due>0?k.due:0)},0);
+  const firstStay={};for(const b of B){const f=dn(b.from);if(firstStay[b.catId]===undefined||f<firstStay[b.catId])firstStay[b.catId]=f}
+  const ids=Object.keys(cats),newC=ids.filter(id=>firstStay[id]>=a0&&firstStay[id]<a1).length;
+  const leads=arr.filter(b=>b.created).map(b=>dn(b.from)-Math.floor(Date.parse(b.created)/DAY)).filter(x=>x>=0);
+  const lead=leads.length?leads.reduce((s,x)=>s+x,0)/leads.length:null;
+  // dzień po dniu
+  const occ=[];for(let d=a0;d<a1;d++)occ.push([d,onDay(d).length]);
+  const full=occ.filter(x=>x[1]>=N).length;
+  const wd=[1,2,3,4,5,6,0].map(w=>{const L=occ.filter(x=>ymd(x[0])[3]===w);return{l:WDL[w],s:WD[w],v:L.length?L.reduce((s,x)=>s+x[1],0)/(L.length*N):0}});
+  const top=occ.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,10);
+  // tygodnie (od poniedziałku)
+  const W={};for(const[d,o]of occ){const w0=d-((ymd(d)[3]+6)%7);(W[w0]=W[w0]||{o:0,n:0}).o+=o;W[w0].n++}
+  const topW=Object.entries(W).map(([w,x])=>[+w,x.o/(x.n*N)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  // miesiące roku
+  const yy=ymd(a0)[0],months=MONL.map((n,i)=>{const m0=mStart(yy,i),m1=mStart(yy,i+1);let r=0,k=0;for(const b of B){r+=revenueIn(b,m0,m1);k+=nightsIn(b,m0,m1)}return{l:n+' '+yy,s:MON[i],r,o:k/(N*(m1-m0)),dim:m0>TODAY}});
+  // przyszłość
+  const fw=[30,60,90].map(k=>{let n=0,r=0;for(const b of B){n+=nightsIn(b,TODAY,TODAY+k);r+=revenueIn(b,TODAY,TODAY+k)}return[k,n/(N*k),r]});
+  const topCats=ids.map(id=>({c:C.find(c=>c.id===id),...cats[id]})).filter(x=>x.c).sort((a,b)=>b.n-a.n).slice(0,10);
+  // podpowiedzi
+  const tips=[];const busyWd=wd.filter(w=>w.v>=.85).map(w=>w.l);
+  if(busyWd.length)tips.push('W dni: '+busyWd.join(', ')+' hotel jest prawie pełny. Możesz tam podnieść cenę albo wymagać zaliczki.');
+  const quiet=months.filter((m,i)=>m.o>0&&m.o<.3&&mStart(yy,i+1)<=TODAY).map(m=>m.s);if(quiet.length)tips.push('Słabsze miesiące '+yy+': '+quiet.join(', ')+'. To dobry czas na promocję lub rabat.');
+  if(full)tips.push(plural(full,'dzień','dni','dni')+' bez wolnych miejsc w tym okresie. Jeśli odmawiasz gościom, warto rozważyć dodatkowe miejsce.');
+  if(due>0)tips.push('Nieopłacone pobyty z tego okresu: '+zl(due)+'. Zobacz zakładkę Grafik → „Do zapłaty”.');
+  const unpriced=arr.filter(b=>!calc(b).priced).length;if(unpriced)tips.push(plural(unpriced,'pobyt nie ma','pobyty nie mają','pobytów nie ma')+' wpisanej ceny, więc nie liczą się do zarobków.');
+  if(!B.length){$('statOut').innerHTML='<div class="empty" style="margin-top:12px">Statystyki pojawią się po dodaniu pierwszych rezerwacji.</div>';return}
+  $('statOut').innerHTML=`
+  <p class="hint" style="margin-top:4px">${esc(label)} · ${plural(D,'dzień','dni','dni')}, ${N} miejsc</p>
+  <div class="kpis">
+    <div class="kpi"><small>Zarobione</small><b class="money">${zl(rev)}</b><span>za noce w tym okresie</span></div>
+    <div class="kpi"><small>Obłożenie</small><b>${pct(nts/(N*D))}</b><span>${nts} z ${N*D} kotonocy</span></div>
+    <div class="kpi"><small>Pobyty</small><b>${arr.length}</b><span>przyjazdy w okresie</span></div>
+    <div class="kpi"><small>Średni pobyt</small><b>${avgLen?avgLen.toLocaleString('pl-PL',{maximumFractionDigits:1}):'–'}</b><span>nocy</span></div>
+    <div class="kpi"><small>Średnio za noc</small><b class="money">${pn?zl(rev/pn):'–'}</b><span>po rabatach</span></div>
+    <div class="kpi"><small>Koty</small><b>${ids.length}</b><span>w tym nowych: ${newC}</span></div>
+    <div class="kpi"><small>Rabaty</small><b class="money">${zl(discGiven)}</b><span>udzielone</span></div>
+    <div class="kpi"><small>Do zapłaty</small><b class="money">${zl(due)}</b><span>z pobytów w okresie</span></div>
+    <div class="kpi"><small>Pełne dni</small><b>${full}</b><span>bez wolnych miejsc</span></div>
+    ${lead!==null?`<div class="kpi"><small>Rezerwują z wyprzedzeniem</small><b>${Math.round(lead)}</b><span>dni średnio</span></div>`:''}
+  </div>
+  ${tips.length?'<div class="tip">💡 '+tips.join('<br>💡 ')+'</div>':''}
+  <div class="card"><h3>Zarobki w ${yy}</h3><p class="sub">Według nocy spędzonych w danym miesiącu. Stuknij słupek, żeby zobaczyć kwotę.</p>${bars(months.map(m=>({...m,v:m.r})),v=>zl(v))}</div>
+  <div class="card"><h3>Obłożenie w ${yy}</h3><p class="sub">Jaki procent miejsc był zajęty w każdym miesiącu.</p>${bars(months.map(m=>({...m,v:m.o})),pct)}</div>
+  <div class="card"><h3>Obłożenie wg dnia tygodnia</h3><p class="sub">${esc(label)}: średnio zajęte miejsca w dany dzień tygodnia.</p>${bars(wd,pct)}</div>
+  <div class="card"><h3>Najbardziej obłożone dni</h3><p class="sub">${esc(label)}</p>${top.length?`<table class="tbl"><tr><th>Dzień</th><th>Zajęte</th><th></th></tr>${top.map(([d,o])=>`<tr><td>${WD[ymd(d)[3]]}, ${fmtY(d)}</td><td class="r">${o}/${N}</td><td style="width:40%"><div class="meter"><i style="width:${Math.min(100,o/N*100)}%"></i></div></td></tr>`).join('')}</table>`:'<p class="hint">Brak pobytów w tym okresie.</p>'}
+    ${topW.length?`<details class="more"><summary>Najbardziej obłożone tygodnie</summary><table class="tbl">${topW.map(([w,o])=>`<tr><td>${fmt(w)} – ${fmtY(w+6)}</td><td class="r">${pct(o)}</td></tr>`).join('')}</table></details>`:''}</div>
+  <div class="card"><h3>Najczęstsi goście</h3><p class="sub">${esc(label)}</p>${topCats.length?`<table class="tbl"><tr><th>Kot</th><th class="r">Noce</th><th class="r">Pobyty</th><th class="r">Kwota</th></tr>${topCats.map(x=>`<tr><td><a href="#" data-cat="${esc(x.c.id)}">${esc(x.c.name)}</a><div class="sample">${esc(x.c.owner)}</div></td><td class="r">${x.n}</td><td class="r">${x.s}</td><td class="r">${zl(x.r)}</td></tr>`).join('')}</table>`:'<p class="hint">Brak pobytów w tym okresie.</p>'}</div>
+  <div class="card"><h3>Co przed nami</h3><p class="sub">Już zarezerwowane, licząc od dziś.</p><table class="tbl"><tr><th>Okres</th><th class="r">Obłożenie</th><th class="r">Kwota</th></tr>${fw.map(([k,o,r])=>`<tr><td>najbliższe ${k} dni</td><td class="r">${pct(o)}</td><td class="r">${zl(r)}</td></tr>`).join('')}</table></div>`;
+}
+$('sPer').onchange=renderStats;['sFrom','sTo'].forEach(id=>$(id).addEventListener('change',renderStats));
+$('statOut').addEventListener('click',e=>{const c=e.target.closest('.chart .c');if(c){const on=c.classList.contains('on');c.parentNode.querySelectorAll('.c').forEach(x=>x.classList.remove('on'));if(!on)c.classList.add('on');return}
+  const a=e.target.closest('a[data-cat]');if(a){e.preventDefault();openCat(C.find(x=>x.id===a.dataset.cat))}});
+
+/* ---------- ustawienia ---------- */
+const SF={s_price:'price',s_longN:'longN',s_longP:'longP',s_loyN:'loyN',s_loyP:'loyP',s_sibP:'sibP'};
+$('setBtn').onclick=()=>{$('s_n').value=N;for(const k in SF)$(k).value=CFG[SF[k]]||'';$('s_msg').innerHTML='';$('b_msg').innerHTML='';showLastBk();$('sdlg').showModal()};
 $('sCancel').onclick=()=>$('sdlg').close();
-$('sfrm').addEventListener('submit',async e=>{
+$('sfrm').addEventListener('submit',e=>{
   e.preventDefault();const n=Math.round(+$('s_n').value);
-  if(!(n>=1&&n<=30)){$('s_msg').innerHTML='<div class="msg bad">Podaj liczbę od 1 do 30.</div>';return}
+  if(!(n>=1&&n<=30)){$('s_msg').innerHTML='<div class="msg bad">Podaj liczbę miejsc od 1 do 30.</div>';return}
   const lost=B.filter(b=>+b.place>n&&dn(b.to)>=TODAY);
   if(lost.length&&!$('sfrm').dataset.ok){$('sfrm').dataset.ok='1';
     $('s_msg').innerHTML='<div class="msg bad">Te pobyty są na miejscach powyżej '+n+': '+lost.map(b=>esc(b.cat)+' (miejsce '+b.place+')').join(', ')+'. Przenieś je albo kliknij Zapisz jeszcze raz.</div>';return}
   delete $('sfrm').dataset.ok;
-  try{await putN(n);$('sdlg').close()}catch(err){$('s_msg').innerHTML='<div class="msg bad">Nie udało się zapisać.</div>'}
-});
+  N=n;for(const k in SF){let v=Math.max(0,num($(k).value));if(k.endsWith('P'))v=Math.min(100,v);CFG[SF[k]]=v}
+  lsSave();$('sdlg').close();render()});
 $('s_n').addEventListener('input',()=>delete $('sfrm').dataset.ok);
 
-/* ---------- backup ---------- */
+/* ---------- kopia zapasowa ---------- */
 const BK='kocihotel-lastbackup';
 function showLastBk(){const t=localStorage.getItem(BK);$('lastBk').textContent=t?'Ostatnia kopia: '+new Date(+t).toLocaleDateString('pl-PL'):'Nie zrobiono jeszcze kopii.'}
 const bmsg=(t,ok)=>$('b_msg').innerHTML='<div class="msg '+(ok?'ok':'bad')+'">'+t+'</div>';
-$('setBtn').addEventListener('click',()=>{$('b_msg').innerHTML='';showLastBk()});
 $('expBtn').onclick=async()=>{
   const name='koci-hotel-kopia-'+ds(TODAY)+'.json';
-  const data=JSON.stringify({app:'koci-hotel',version:1,saved:new Date().toISOString(),places:N,bookings:B},null,1);
+  const data=JSON.stringify({app:'koci-hotel',version:2,saved:new Date().toISOString(),places:N,cfg:CFG,cats:C,bookings:B},null,1);
   const file=new File([data],name,{type:'application/json'});
   try{
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Kopia rezerwacji'})}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-    localStorage.setItem(BK,Date.now());showLastBk();bmsg('Kopia gotowa ('+B.length+' rezerwacji).',true)
+    localStorage.setItem(BK,Date.now());showLastBk();bmsg('Kopia gotowa ('+plural(B.length,'rezerwacja','rezerwacje','rezerwacji')+', '+plural(C.length,'kot','koty','kotów')+').',true);backupNag()
   }catch(e){if(e&&e.name==='AbortError')return;bmsg('Nie udało się zapisać kopii.')}
 };
 $('impBtn').onclick=()=>$('impFile').click();
@@ -305,34 +699,43 @@ $('impFile').onchange=async e=>{
     const o=JSON.parse(await f.text());
     const list=Array.isArray(o)?o:o.bookings;
     if(!Array.isArray(list))throw 0;
+    if(Array.isArray(o.cats)){const ci=new Set(o.cats.filter(c=>c&&c.id&&c.name).map(c=>c.id));C=C.filter(c=>!ci.has(c.id)).concat(o.cats.filter(c=>c&&c.id&&c.name))}
+    if(o.cfg&&typeof o.cfg==='object'&&!B.length)CFG={...CFG,...o.cfg};
     const ok=list.filter(b=>b&&b.id&&b.cat&&b.from&&b.to&&b.place);
     const ids=new Set(ok.map(b=>b.id));
     B=B.filter(b=>!ids.has(b.id)).concat(ok);
     if(+o.places>=1&&+o.places<=30)N=Math.max(N,+o.places);
-    lsSave();render();bmsg('Wczytano '+ok.length+' rezerwacji. Teraz w kalendarzu: '+B.length+'.',true)
+    migrate();lsSave();render();bmsg('Wczytano '+plural(ok.length,'rezerwację','rezerwacje','rezerwacji')+'. Teraz w kalendarzu: '+B.length+'.',true)
   }catch(err){bmsg('To nie wygląda na plik kopii z tego kalendarza.')}
 };
+function backupNag(){const t=+localStorage.getItem(BK)||0;
+  banner(B.length>=3&&Date.now()-t>30*DAY?'Dawno nie było kopii zapasowej. Zrób ją w Ustawieniach → Kopia zapasowa, żeby nie stracić danych przy zmianie telefonu.':'')}
 
-/* ---------- navigation ---------- */
-$('addBtn').onclick=()=>openForm();
-$('prev').onclick=()=>{start-=7;render()};$('next').onclick=()=>{start+=7;render()};
-$('today').onclick=()=>{start=TODAY-2;render()};
-$('jump').addEventListener('change',e=>{if(e.target.value){start=dn(e.target.value)-2;render()}});
+/* ---------- nawigacja ---------- */
+$('addBtn').onclick=()=>openForm(null,null,view==='miesiac'?selDay:null);
+const step=k=>{if(rmode==='m'){const[y,m]=ymd(start);start=mStart(y,m+k)}else start+=7*k;renderGrid()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('today').onclick=()=>{start=rmode==='m'?TODAY:TODAY-2;renderGrid()};
+$('jump').addEventListener('change',e=>{if(e.target.value){start=rmode==='m'?dn(e.target.value):dn(e.target.value)-2;renderGrid()}});
+document.querySelectorAll('.seg button').forEach(t=>t.onclick=()=>{rmode=t.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===t));
+  start=rmode==='m'?TODAY:TODAY-2;renderGrid()});
 $('grid').addEventListener('click',e=>{
   const bar=e.target.closest('.bar');if(bar){openForm(B.find(b=>b.id===bar.dataset.id));return}
   const c=e.target.closest('.cell');if(c)openForm(null,+c.dataset.p,+c.dataset.d)});
 $('list').addEventListener('click',e=>{const it=e.target.closest('.item');if(it)openForm(B.find(b=>b.id===it.dataset.id))});
 $('q').addEventListener('input',renderList);
-document.querySelectorAll('.tabs button').forEach(t=>t.onclick=()=>{filter=t.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===t));renderList()});
+document.querySelectorAll('#ltabs button').forEach(t=>t.onclick=()=>{filter=t.dataset.f;document.querySelectorAll('#ltabs button').forEach(x=>x.setAttribute('aria-pressed',x===t));renderList()});
 
 /* ---------- start ---------- */
-render();
-mode='local';lsLoad();render();
+lsLoad();lsSave();render();backupNag();
 window.addEventListener('storage',e=>{if(e.key===LS){lsLoad();render()}});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-/* refresh "today" when the app comes back after midnight */
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const n=new Date(),t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/DAY;if(t!==TODAY)location.reload()}});
+const hadSW=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+if('serviceWorker' in navigator)window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('sw.js').then(r=>{r.update().catch(()=>{});
+    r.addEventListener('updatefound',()=>{const w=r.installing;if(!w)return;w.addEventListener('statechange',()=>{
+      if(w.state==='activated'&&hadSW)banner('Jest nowa wersja aplikacji. <button type="button" onclick="location.reload()" style="min-height:36px;margin-left:6px">Odśwież</button>')})})}).catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const n=new Date(),t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/DAY;if(t!==TODAY&&!document.querySelector('dialog[open]'))location.reload()}});
 }
 </script>
 </body>
