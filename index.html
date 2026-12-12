@@ -272,6 +272,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <label>Szczepienie ważne do<input id="c_vacc" type="date"></label>
     <label>Stały rabat (%)<input id="c_disc" type="number" min="0" max="100" inputmode="numeric"></label>
   </div>
+  <label>Własna cena za noc (zł)<input id="c_price" type="number" min="0" step="1" inputmode="decimal" placeholder="puste = cena z Ustawień"></label>
   <label>Jedzenie<input id="c_food" autocomplete="off"></label>
   <label>Leki i zdrowie<input id="c_meds" autocomplete="off"></label>
   <label>Charakter i uwagi<textarea id="c_notes"></textarea></label>
@@ -485,7 +486,7 @@ function renderCats(){const q=norm($('cq').value),y=ymd(TODAY)[0];
 $('cq').addEventListener('input',renderCats);
 $('catList').addEventListener('click',e=>{const it=e.target.closest('.item');if(it)openCat(C.find(c=>c.id===it.dataset.id))});
 $('addCat').onclick=()=>openCat(null);
-const CF=['name','owner','phone','email','breed','born','vacc','disc','food','meds','notes'];
+const CF=['name','owner','phone','email','breed','born','vacc','disc','price','food','meds','notes'];
 function openCat(c){catEditing=c;cDelArm=false;$('cDel').textContent='Usuń';$('cDel').style.display=c?'':'none';$('cBook').style.display=c?'':'none';
   $('cT').textContent=c?c.name:'Nowy kot';CF.forEach(k=>$('c_'+k).value=c?.[k]??'');$('c_msg').innerHTML='';
   let h='';if(c){const L=B.filter(b=>b.catId===c.id).sort((a,b)=>dn(b.from)-dn(a.from));
@@ -504,7 +505,7 @@ $('cDel').onclick=()=>{const c=catEditing,k=B.filter(b=>b.catId===c.id).length;
 $('cfrm').addEventListener('submit',e=>{e.preventDefault();const v={};CF.forEach(k=>v[k]=$('c_'+k).value.trim());
   if(!v.name||!v.owner){$('c_msg').innerHTML='<div class="msg bad">Wpisz imię kota i właściciela.</div>';return}
   const dup=findCat(v.name,v.owner);if(dup&&dup!==catEditing){$('c_msg').innerHTML='<div class="msg bad">Taki kot z tym właścicielem już jest w kartotece.</div>';return}
-  v.disc=v.disc===''?'':Math.min(100,Math.max(0,num(v.disc)));
+  v.disc=v.disc===''?'':Math.min(100,Math.max(0,num(v.disc)));v.price=v.price===''?'':Math.max(0,num(v.price));
   if(catEditing){Object.assign(catEditing,v);for(const b of B)if(b.catId===catEditing.id){b.cat=v.name;b.owner=v.owner;if(v.phone)b.phone=v.phone}}
   else C.push({id:uid('k'),...v,created:new Date().toISOString()});
   lsSave();$('cdlg').close();render()});
@@ -534,12 +535,14 @@ function check(){
 }
 function draft(){const name=$('f_cat').value,owner=$('f_owner').value,cat=findCat(name,owner);
   return{id:editing?.id,catId:cat?.id,cat:name,owner,from:$('f_from').value,to:$('f_to').value,price:$('f_price').value,disc:$('f_disc').value,extra:$('f_extra').value,paid:$('f_paid').value}}
-function upd(){const d=draft(),s=suggest(d);
+function upd(){let d=draft();
+  if(!$('f_price').dataset.manual){const c=d.catId&&C.find(x=>x.id===d.catId);const pr=c&&num(c.price)>0?num(c.price):(CFG.price||'');if(String($('f_price').value)!==String(pr)){$('f_price').value=pr;d=draft()}}
+  const s=suggest(d);
   if(!$('f_disc').dataset.manual)$('f_disc').value=s.p||'';
   const cat=d.catId&&C.find(c=>c.id===d.catId);
   let info='';if(cat){const bits=[];if(cat.food)bits.push('🍽 '+esc(cat.food));if(cat.meds)bits.push('💊 '+esc(cat.meds));if(cat.notes)bits.push('📝 '+esc(cat.notes));
     if(cat.vacc&&d.to&&dn(cat.vacc)<dn(d.to))bits.push('<b style="color:var(--bad)">⚠ Szczepienie ważne tylko do '+fmtY(dn(cat.vacc))+'</b>');
-    const k=catNightsYear(cat.id,ymd(TODAY)[0],null,d.id);info='<b>Stały gość</b>: '+nights(k)+' w tym roku'+(bits.length?'<br>'+bits.join('<br>'):'')}
+    const k=catNightsYear(cat.id,ymd(TODAY)[0],null,d.id);info='<b>Stały gość</b>: '+nights(k)+' w tym roku'+(num(cat.price)>0?' · własna cena '+zl(cat.price)+'/noc':'')+(bits.length?'<br>'+bits.join('<br>'):'')}
   else if(d.cat&&d.owner)info='Nowy kot, dopiszę go do kartoteki.';
   $('f_catinfo').innerHTML=info;
   const k=calc(d);
@@ -560,7 +563,7 @@ function openForm(b,place,day,cat){
   $('delBtn').style.display=b?'':'none';
   $('f_cat').value=b?.cat||cat?.name||'';$('f_owner').value=b?.owner||cat?.owner||'';$('f_phone').value=b?.phone||cat?.phone||'';$('f_notes').value=b?.notes||'';
   const d=day??TODAY;$('f_from').value=b?.from||ds(d);$('f_to').value=b?.to||ds(d+1);
-  $('f_price').value=b?(b.price??''):(CFG.price||'');$('f_extra').value=b?.extra||'';$('f_extraN').value=b?.extraN||'';$('f_paid').value=b?.paid||'';
+  $('f_price').value=b?(b.price??''):(CFG.price||'');if(b)$('f_price').dataset.manual='1';else delete $('f_price').dataset.manual;$('f_extra').value=b?.extra||'';$('f_extraN').value=b?.extraN||'';$('f_paid').value=b?.paid||'';
   if(b&&b.disc!==undefined&&b.disc!==''){$('f_disc').value=b.disc;$('f_disc').dataset.manual='1'}else{$('f_disc').value='';delete $('f_disc').dataset.manual}
   fillPlaces(b?.place||place||1);
   $('dlg').showModal();if(!b&&!cat)$('f_cat').focus();
@@ -569,7 +572,8 @@ function openForm(b,place,day,cat){
   if(id==='f_from'&&$('f_to').value&&dn($('f_to').value)<=dn($('f_from').value))$('f_to').value=ds(dn($('f_from').value)+1);
   fillPlaces($('f_place').value)}));
 $('f_place').addEventListener('change',check);
-['f_price','f_extra','f_paid','f_extraN','f_owner'].forEach(id=>$(id).addEventListener('input',upd));
+['f_extra','f_paid','f_extraN','f_owner'].forEach(id=>$(id).addEventListener('input',upd));
+$('f_price').addEventListener('input',()=>{$('f_price').dataset.manual='1';upd()});
 $('f_disc').addEventListener('input',()=>{$('f_disc').dataset.manual='1';upd()});
 $('f_cat').addEventListener('input',()=>{const L=C.filter(c=>norm(c.name)===norm($('f_cat').value));
   if(L.length===1&&!$('f_owner').value){$('f_owner').value=L[0].owner;if(!$('f_phone').value)$('f_phone').value=L[0].phone||''}upd()});
