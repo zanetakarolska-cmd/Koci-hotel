@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalendarz hotelu dla kotów</title>
+<meta name="description" content="Kalendarz rezerwacji hotelu dla kotów. Działa bez internetu.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f4a259" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#5b3415" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Koci hotel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: ciepły, przyjazny, spokojny; narzędzie do codziennej pracy
+   IDEA: tablica pokoi w recepcji: rzędy miejsc, dni jako kolumny, pobyty jak karteczki
+   PICTURE: sama oś czasu z kolorowymi paskami pobytów, zaraz pod tytułem
+   COLOUR and TYPE: morela jako pasmo nagłówka, głęboka śliwka jako akcent, biel; Fredoka + Nunito
+   LAYOUT: nagłówek z dzisiejszym podsumowaniem, oś czasu, lista pobytów; na telefonie wszystko w jednej kolumnie */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf4,#1b1513);--card:light-dark(#ffffff,#271f1c);--ink:light-dark(#2a1e17,#f5ebe3);--mute:light-dark(#7a6a5f,#b9a89c);
+--line:light-dark(#efe2d5,#3a2f2a);--band:light-dark(#f4a259,#5b3415);--bandink:light-dark(#2a1e17,#ffe9d4);
+--acc:light-dark(#6b2d5c,#e39bd0);--accink:light-dark(#fff,#2a1020);--weekend:light-dark(#fbf1e6,#221b18);--today:light-dark(#fde3c8,#4a2c17);--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#2e7d4f,#7fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.5vw,42px)}h2{font-size:22px}
+header{background:var(--band);color:var(--bandink);padding:calc(22px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 18px max(4vw,16px,env(safe-area-inset-left))}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;font-weight:600}
+.stats b{font-family:Fredoka;font-size:24px;font-weight:600;margin-right:4px}
+main{max-width:1240px;margin:auto;padding:18px max(4vw,16px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
+.backup{margin-top:20px;padding-top:14px;border-top:1.5px solid var(--line)}.backup p{margin:4px 0 10px;font-size:14px;color:var(--mute)}.backup .acts{justify-content:flex-start;margin-top:8px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:700}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button.danger{color:var(--bad);border-color:currentColor}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.bar:focus-visible,.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.nav .lbl{font-family:Fredoka;font-size:20px;margin-right:auto}
+.board{background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.grid{display:grid;position:relative}
+.hd{font-size:13px;text-align:center;padding:6px 0;border-bottom:1.5px solid var(--line);color:var(--mute);line-height:1.2}
+.hd b{display:block;font-size:16px;color:var(--ink)}
+.hd.we{background:var(--weekend)}.hd.td{background:var(--today);color:var(--ink);font-weight:700}
+.pl{position:sticky;left:0;z-index:3;background:var(--card);border-right:1.5px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.cell{border-bottom:1px solid var(--line);border-right:1px solid var(--line);cursor:pointer;height:54px;background:none;border-radius:0;padding:0;min-height:0;border-top:0;border-left:0}
+.cell.we{background:var(--weekend)}.cell.td{background:var(--today)}
+.cell:hover{background:light-dark(#fff0e0,#33261f)}
+.bar{position:absolute;height:42px;border-radius:10px;padding:3px 9px;font-size:14px;line-height:1.2;overflow:hidden;cursor:pointer;z-index:2;color:#2a1e17;box-shadow:0 1px 0 rgba(0,0,0,.12);border:1.5px solid rgba(0,0,0,.12);text-align:left;font-weight:400;min-height:0}
+.bar b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.bar span{white-space:nowrap;opacity:.75;font-size:13px}
+.hint{color:var(--mute);font-size:14px;margin:8px 2px 0}
+.list{margin-top:34px}
+.lhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.lhead input{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);width:min(320px,100%)}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer;text-align:left;width:100%;font-weight:400}
+.dot{width:14px;height:44px;border-radius:7px}
+.item .who b{font-size:17px}.item .who div{color:var(--mute);font-size:14px}
+.item .when{text-align:right;font-weight:700;white-space:nowrap}.item .when div{font-weight:400;color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{padding:26px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:14px}
+dialog{border:0;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(30,15,10,.45)}
+form{padding:22px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-weight:700;font-size:14px;margin-top:12px}
+label input,label select,label textarea{display:block;width:100%;margin-top:4px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-weight:400}
+textarea{min-height:76px;resize:vertical}
+.msg{margin-top:12px;padding:10px 12px;border-radius:12px;font-weight:600;font-size:15px}
+.msg.bad{background:light-dark(#fde8e6,#3d1b18);color:var(--bad)}.msg.ok{background:light-dark(#e5f5ea,#17301f);color:var(--ok)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;justify-content:flex-end}.acts .danger{margin-right:auto}
+.banner{background:light-dark(#fff3d6,#3b2d10);border:1.5px solid light-dark(#f0d28a,#6b5420);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+.sample{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.row{grid-template-columns:1fr}.item{grid-template-columns:auto minmax(0,1fr)}.item .when{grid-column:2;text-align:left}.nav .lbl{width:100%}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:transform .15s}.bar:hover{transform:translateY(-1px)}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div><h1>Hotel dla kotów: rezerwacje</h1>
+  <div class="stats" id="stats">Ładowanie…</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="addBtn">+ Nowa rezerwacja</button><button id="setBtn">Ustawienia</button></div>
+</div></header>
+<main>
+  <div id="banner"></div>
+  <div class="nav">
+    <div class="lbl" id="range"></div>
+    <button id="prev" aria-label="Wcześniej">◀ Wcześniej</button>
+    <button id="today">Dziś</button>
+    <button id="next" aria-label="Później">Później ▶</button>
+    <input type="date" id="jump" aria-label="Przejdź do daty" style="min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card)">
+  </div>
+  <div class="board"><div class="grid" id="grid"></div></div>
+  <p class="hint">Kliknij puste pole, żeby dodać pobyt w tym miejscu i dniu. Kliknij pasek, żeby go zmienić. Dzień wyjazdu jest wolny dla kolejnego kota.</p>
+  <section class="list">
+    <div class="lhead"><h2>Pobyty</h2>
+      <div class="tabs"><button data-f="now" aria-pressed="true">Obecne i przyszłe</button><button data-f="past" aria-pressed="false">Zakończone</button></div>
+      <input type="search" id="q" placeholder="Szukaj kota, właściciela, telefonu…">
+    </div>
+    <div id="list"></div>
+  </section>
+</main>
+
+<dialog id="dlg"><form id="frm" novalidate>
+  <h2 id="dlgT">Nowa rezerwacja</h2>
+  <div class="row">
+    <label>Imię kota *<input id="f_cat" required autocomplete="off"></label>
+    <label>Właściciel *<input id="f_owner" required autocomplete="off"></label>
+  </div>
+  <label>Telefon / e-mail<input id="f_phone" autocomplete="off"></label>
+  <div class="row">
+    <label>Przyjazd *<input type="date" id="f_from" required></label>
+    <label>Wyjazd *<input type="date" id="f_to" required></label>
+  </div>
+  <label>Miejsce *<select id="f_place"></select></label>
+  <label>Uwagi (jedzenie, leki, charakter)<textarea id="f_notes"></textarea></label>
+  <div id="f_msg"></div>
+  <div class="acts">
+    <button type="button" class="danger" id="delBtn">Usuń</button>
+    <button type="button" id="cancelBtn">Anuluj</button>
+    <button type="submit" class="pri" id="saveBtn">Zapisz</button>
+  </div>
+</form></dialog>
+
+<dialog id="sdlg"><form id="sfrm" novalidate>
+  <h2>Ustawienia</h2>
+  <label>Liczba miejsc w hotelu<input type="number" id="s_n" min="1" max="30" inputmode="numeric"></label>
+  <div id="s_msg"></div>
+  <div class="acts"><button type="button" id="sCancel">Anuluj</button><button type="submit" class="pri">Zapisz</button></div>
+  <div class="backup">
+    <h2>Kopia zapasowa</h2>
+    <p>Rezerwacje są zapisane tylko w tym urządzeniu. Zrób czasem kopię (np. wyślij ją sobie mailem), żeby nic nie zginęło przy zmianie telefonu. Kopią przeniesiesz też dane na inne urządzenie.</p>
+    <p id="lastBk"></p>
+    <div class="acts"><button type="button" id="expBtn">Zapisz kopię</button><button type="button" id="impBtn">Wczytaj kopię</button></div>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+    <div id="b_msg"></div>
+  </div>
+</form></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5,COLW=46,DAYS=window.innerWidth<600?14:28;
+const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/DAY};
+const ds=n=>new Date(n*DAY).toISOString().slice(0,10);
+const now=new Date(),TODAY=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/DAY;
+const WD=['nd','pn','wt','śr','cz','pt','sb'],MON=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+const fmt=n=>{const d=new Date(n*DAY);return d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce':k+' nocy';
+const COLS=['#ffc89a','#b8e0c2','#c9d4ff','#ffd1e3','#fbe38e','#c6ecef','#e2cdf7','#f7c6b0'];
+const col=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
+
+let B=[],N=8,start=TODAY-2,filter='now',db=null,mode='wait',editing=null,delArm=false;
+
+/* ---------- storage ---------- */
+const LS='kocihotel-v1';
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');B=o.b||[];N=o.n||8}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({b:B,n:N}))}catch(e){}}
+async function putBooking(b){if(mode==='db')await db.doc('bookings/'+b.id).set(b);else{B=B.filter(x=>x.id!==b.id).concat(b);lsSave();render()}}
+async function delBooking(id){if(mode==='db')await db.doc('bookings/'+id).delete();else{B=B.filter(x=>x.id!==id);lsSave();render()}}
+async function putN(n){if(mode==='db')await db.doc('config/main').set({places:n});else{N=n;lsSave();render()}}
+
+function banner(t){$('banner').innerHTML=t?'<div class="banner">'+t+'</div>':''}
+
+/* ---------- logic ---------- */
+const overlaps=(a,b)=>a.place===b.place&&dn(a.from)<dn(b.to)&&dn(b.from)<dn(a.to);
+function conflicts(c){return B.filter(b=>b.id!==c.id&&overlaps(b,c))}
+function onDay(d){return B.filter(b=>dn(b.from)<=d&&d<dn(b.to))}
+
+/* ---------- render ---------- */
+function render(){
+  const occ=onDay(TODAY).length,arr=B.filter(b=>dn(b.from)===TODAY).length,dep=B.filter(b=>dn(b.to)===TODAY).length;
+  $('stats').innerHTML=mode==='wait'?'Ładowanie…':`<span><b>${occ}/${N}</b>miejsc zajętych dziś</span><span><b>${arr}</b>przyjazdy</span><span><b>${dep}</b>wyjazdy</span>`;
+  $('range').textContent=fmt(start)+' – '+fmt(start+DAYS-1)+' '+new Date((start+DAYS-1)*DAY).getUTCFullYear();
+  const g=$('grid');g.style.gridTemplateColumns=`92px repeat(${DAYS},${COLW}px)`;
+  let h='<div class="hd pl" style="border-bottom:1.5px solid var(--line)">Miejsce</div>';
+  for(let i=0;i<DAYS;i++){const d=start+i,w=new Date(d*DAY).getUTCDay();
+    h+=`<div class="hd${w===0||w===6?' we':''}${d===TODAY?' td':''}">${WD[w]}<b>${new Date(d*DAY).getUTCDate()}</b></div>`}
+  const maxP=Math.max(N,...B.map(b=>+b.place||0));
+  for(let p=1;p<=maxP;p++){
+    h+=`<div class="pl" style="grid-row:${p+1}">${p>N?'⚠ ':''}Miejsce ${p}</div>`;
+    for(let i=0;i<DAYS;i++){const d=start+i,w=new Date(d*DAY).getUTCDay();
+      h+=`<button class="cell${w===0||w===6?' we':''}${d===TODAY?' td':''}" style="grid-row:${p+1};grid-column:${i+2}" data-p="${p}" data-d="${d}" aria-label="Miejsce ${p}, ${fmt(d)}: dodaj"></button>`}
+  }
+  for(const b of B){const p=+b.place,a=dn(b.from),z=dn(b.to);
+    if(z<=start||a>=start+DAYS||!p)continue;
+    const s=Math.max(a,start),e=Math.min(z,start+DAYS);
+    const left=92+(s-start)*COLW+(a>=start?COLW/2:0)+2,right=92+(e-start)*COLW+(z<=start+DAYS?COLW/2:0)-2;
+    const top=36+(p-1)*54+6;
+    h+=`<button class="bar" data-id="${esc(b.id)}" style="left:${left}px;width:${Math.max(right-left,30)}px;top:${top}px;background:${col(b.cat+b.owner)}" title="${esc(b.cat)} (${esc(b.owner)})"><b>${esc(b.cat)}</b><span>${esc(b.owner)}</span></button>`}
+  g.innerHTML=h;
+  // align top offset with real header height
+  const hd=g.querySelector('.hd:nth-child(2)');if(hd){const off=hd.offsetHeight;g.querySelectorAll('.bar').forEach(el=>{const p=+B.find(x=>x.id===el.dataset.id).place;el.style.top=(off+(p-1)*54+6)+'px'})}
+  renderList();
+}
+function renderList(){
+  const q=$('q').value.trim().toLowerCase();
+  let L=B.filter(b=>filter==='now'?dn(b.to)>=TODAY:dn(b.to)<TODAY);
+  if(q)L=L.filter(b=>[b.cat,b.owner,b.phone,b.notes].join(' ').toLowerCase().includes(q));
+  L.sort((a,b)=>filter==='now'?dn(a.from)-dn(b.from):dn(b.from)-dn(a.from));
+  if(mode==='wait'){$('list').innerHTML='<div class="empty">Wczytuję rezerwacje…</div>';return}
+  if(!L.length){$('list').innerHTML=`<div class="empty">${q?'Nic nie znaleziono.':filter==='now'?'Brak nadchodzących pobytów. Dodaj pierwszą rezerwację przyciskiem „+ Nowa rezerwacja”.':'Brak zakończonych pobytów.'}</div>`;return}
+  $('list').innerHTML=L.map(b=>{const a=dn(b.from),z=dn(b.to),here=a<=TODAY&&TODAY<z;
+    return `<button class="item" data-id="${esc(b.id)}"><span class="dot" style="background:${col(b.cat+b.owner)}"></span>
+    <span class="who"><b>${esc(b.cat)}</b>${here?' · <span style="color:var(--ok);font-weight:700">jest u nas</span>':''}<div>${esc(b.owner)}${b.phone?' · '+esc(b.phone):''}</div>${b.notes?'<div>'+esc(b.notes)+'</div>':''}</span>
+    <span class="when">Miejsce ${esc(b.place)}<div>${fmt(a)} – ${fmt(z)} · ${nights(z-a)}</div></span></button>`}).join('');
+}
+
+/* ---------- form ---------- */
+function fillPlaces(sel){
+  const c={id:editing?.id,from:$('f_from').value,to:$('f_to').value};
+  const valid=c.from&&c.to&&dn(c.to)>dn(c.from);
+  let h='';for(let p=1;p<=N;p++){const busy=valid&&conflicts({...c,place:p}).length;
+    h+=`<option value="${p}"${busy?' disabled':''}>Miejsce ${p}${busy?' (zajęte)':valid?' (wolne)':''}</option>`}
+  $('f_place').innerHTML=h;
+  if(sel)$('f_place').value=sel;
+  if(valid&&$('f_place').selectedOptions[0]?.disabled){const f=[...$('f_place').options].find(o=>!o.disabled);if(f)$('f_place').value=f.value}
+  check();
+}
+function check(){
+  const m=$('f_msg'),c={id:editing?.id,from:$('f_from').value,to:$('f_to').value,place:+$('f_place').value};
+  if(!c.from||!c.to){m.innerHTML='';return true}
+  if(dn(c.to)<=dn(c.from)){m.innerHTML='<div class="msg bad">Data wyjazdu musi być późniejsza niż data przyjazdu.</div>';return false}
+  const free=[...$('f_place').options].filter(o=>!o.disabled).length;
+  if(!free){m.innerHTML='<div class="msg bad">W tym terminie wszystkie miejsca są zajęte.</div>';return false}
+  const k=conflicts(c);
+  if(k.length){m.innerHTML='<div class="msg bad">Miejsce '+c.place+' jest zajęte: '+k.map(b=>esc(b.cat)+' ('+fmt(dn(b.from))+' – '+fmt(dn(b.to))+')').join(', ')+'</div>';return false}
+  m.innerHTML=`<div class="msg ok">${nights(dn(c.to)-dn(c.from))}. Wolnych miejsc w tym terminie: ${free} z ${N}.</div>`;return true
+}
+function openForm(b,place,day){
+  if(mode==='wait')return;
+  editing=b||null;delArm=false;$('delBtn').textContent='Usuń';
+  $('dlgT').textContent=b?'Zmień rezerwację':'Nowa rezerwacja';
+  $('delBtn').style.display=b?'':'none';
+  $('f_cat').value=b?.cat||'';$('f_owner').value=b?.owner||'';$('f_phone').value=b?.phone||'';$('f_notes').value=b?.notes||'';
+  const d=day??TODAY;$('f_from').value=b?.from||ds(d);$('f_to').value=b?.to||ds(d+1);
+  fillPlaces(b?.place||place||1);
+  $('dlg').showModal();if(!b)$('f_cat').focus();
+}
+['f_from','f_to'].forEach(id=>$(id).addEventListener('change',()=>{
+  if(id==='f_from'&&$('f_to').value&&dn($('f_to').value)<=dn($('f_from').value))$('f_to').value=ds(dn($('f_from').value)+1);
+  fillPlaces($('f_place').value)}));
+$('f_place').addEventListener('change',check);
+$('cancelBtn').onclick=()=>$('dlg').close();
+$('delBtn').onclick=async()=>{
+  if(!delArm){delArm=true;$('delBtn').textContent='Na pewno usunąć?';return}
+  try{await delBooking(editing.id);$('dlg').close()}catch(e){$('f_msg').innerHTML='<div class="msg bad">Nie udało się usunąć. Spróbuj ponownie.</div>'}
+};
+$('frm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const b={id:editing?.id||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
+    cat:$('f_cat').value.trim(),owner:$('f_owner').value.trim(),phone:$('f_phone').value.trim(),
+    from:$('f_from').value,to:$('f_to').value,place:+$('f_place').value,notes:$('f_notes').value.trim(),
+    created:editing?.created||new Date().toISOString()};
+  if(!b.cat||!b.owner){$('f_msg').innerHTML='<div class="msg bad">Wpisz imię kota i właściciela.</div>';return}
+  if(!b.from||!b.to){$('f_msg').innerHTML='<div class="msg bad">Wybierz daty przyjazdu i wyjazdu.</div>';return}
+  if(!check())return;
+  $('saveBtn').disabled=true;
+  try{await putBooking(b);$('dlg').close();if(dn(b.from)<start||dn(b.from)>=start+DAYS){start=dn(b.from)-2;render()}}
+  catch(err){$('f_msg').innerHTML='<div class="msg bad">Nie udało się zapisać. Sprawdź internet i spróbuj ponownie.</div>'}
+  $('saveBtn').disabled=false;
+});
+
+/* ---------- settings ---------- */
+$('setBtn').onclick=()=>{if(mode==='wait')return;$('s_n').value=N;$('s_msg').innerHTML='';$('sdlg').showModal()};
+$('sCancel').onclick=()=>$('sdlg').close();
+$('sfrm').addEventListener('submit',async e=>{
+  e.preventDefault();const n=Math.round(+$('s_n').value);
+  if(!(n>=1&&n<=30)){$('s_msg').innerHTML='<div class="msg bad">Podaj liczbę od 1 do 30.</div>';return}
+  const lost=B.filter(b=>+b.place>n&&dn(b.to)>=TODAY);
+  if(lost.length&&!$('sfrm').dataset.ok){$('sfrm').dataset.ok='1';
+    $('s_msg').innerHTML='<div class="msg bad">Te pobyty są na miejscach powyżej '+n+': '+lost.map(b=>esc(b.cat)+' (miejsce '+b.place+')').join(', ')+'. Przenieś je albo kliknij Zapisz jeszcze raz.</div>';return}
+  delete $('sfrm').dataset.ok;
+  try{await putN(n);$('sdlg').close()}catch(err){$('s_msg').innerHTML='<div class="msg bad">Nie udało się zapisać.</div>'}
+});
+$('s_n').addEventListener('input',()=>delete $('sfrm').dataset.ok);
+
+/* ---------- backup ---------- */
+const BK='kocihotel-lastbackup';
+function showLastBk(){const t=localStorage.getItem(BK);$('lastBk').textContent=t?'Ostatnia kopia: '+new Date(+t).toLocaleDateString('pl-PL'):'Nie zrobiono jeszcze kopii.'}
+const bmsg=(t,ok)=>$('b_msg').innerHTML='<div class="msg '+(ok?'ok':'bad')+'">'+t+'</div>';
+$('setBtn').addEventListener('click',()=>{$('b_msg').innerHTML='';showLastBk()});
+$('expBtn').onclick=async()=>{
+  const name='koci-hotel-kopia-'+ds(TODAY)+'.json';
+  const data=JSON.stringify({app:'koci-hotel',version:1,saved:new Date().toISOString(),places:N,bookings:B},null,1);
+  const file=new File([data],name,{type:'application/json'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Kopia rezerwacji'})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+    localStorage.setItem(BK,Date.now());showLastBk();bmsg('Kopia gotowa ('+B.length+' rezerwacji).',true)
+  }catch(e){if(e&&e.name==='AbortError')return;bmsg('Nie udało się zapisać kopii.')}
+};
+$('impBtn').onclick=()=>$('impFile').click();
+$('impFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const o=JSON.parse(await f.text());
+    const list=Array.isArray(o)?o:o.bookings;
+    if(!Array.isArray(list))throw 0;
+    const ok=list.filter(b=>b&&b.id&&b.cat&&b.from&&b.to&&b.place);
+    const ids=new Set(ok.map(b=>b.id));
+    B=B.filter(b=>!ids.has(b.id)).concat(ok);
+    if(+o.places>=1&&+o.places<=30)N=Math.max(N,+o.places);
+    lsSave();render();bmsg('Wczytano '+ok.length+' rezerwacji. Teraz w kalendarzu: '+B.length+'.',true)
+  }catch(err){bmsg('To nie wygląda na plik kopii z tego kalendarza.')}
+};
+
+/* ---------- navigation ---------- */
+$('addBtn').onclick=()=>openForm();
+$('prev').onclick=()=>{start-=7;render()};$('next').onclick=()=>{start+=7;render()};
+$('today').onclick=()=>{start=TODAY-2;render()};
+$('jump').addEventListener('change',e=>{if(e.target.value){start=dn(e.target.value)-2;render()}});
+$('grid').addEventListener('click',e=>{
+  const bar=e.target.closest('.bar');if(bar){openForm(B.find(b=>b.id===bar.dataset.id));return}
+  const c=e.target.closest('.cell');if(c)openForm(null,+c.dataset.p,+c.dataset.d)});
+$('list').addEventListener('click',e=>{const it=e.target.closest('.item');if(it)openForm(B.find(b=>b.id===it.dataset.id))});
+$('q').addEventListener('input',renderList);
+document.querySelectorAll('.tabs button').forEach(t=>t.onclick=()=>{filter=t.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===t));renderList()});
+
+/* ---------- start ---------- */
+render();
+mode='local';lsLoad();render();
+window.addEventListener('storage',e=>{if(e.key===LS){lsLoad();render()}});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* refresh "today" when the app comes back after midnight */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const n=new Date(),t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/DAY;if(t!==TODAY)location.reload()}});
+}
+</script>
+</body>
+</html>
