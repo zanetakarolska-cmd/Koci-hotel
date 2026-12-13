@@ -8,7 +8,7 @@ window.KH = {
     { nazwa: 'Spokojny pobyt', tydzien: 75, weekend: 85, swieta: 110, dlugi: 70, dlugiOd: 7,
       opis: 'Własna przestrzeń z dostępem do indywidualnej woliery i antresoli, wzbogacone środowisko, krótki raport dzienny ze zdjęciem.' },
     { nazwa: 'Opieka z uwagą', tydzien: 90, weekend: 100, swieta: 120, dlugi: 80, dlugiOd: 7,
-      opis: 'Wszystko ze Spokojnego pobytu oraz codzienna aktywność i zabawa dopasowana do kota, łagodna adaptacja i spokojne tempo dnia. Pakiet dla kotów wymagających szczególnej uwagi lub opieki (np. podawanie leków, koty starsze, po zabiegach lub bardziej wrażliwe).' },
+      opis: 'Pakiet dla kotów wymagających szczególnej uwagi lub opieki (np. podawanie leków, koty starsze, po zabiegach lub bardziej wrażliwe).' },
     { nazwa: 'Opieka indywidualna', tydzien: 105, weekend: 115, swieta: 135, dlugi: 90, dlugiOd: 7,
       opis: 'Wszystko z Opieki z uwagą oraz indywidualny plan pobytu, łagodna adaptacja i wsparcie behawioralne.' }
   ],
