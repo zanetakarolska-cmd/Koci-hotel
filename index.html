@@ -328,7 +328,8 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
       <label>rabat (%)<input type="number" id="s_loyP" min="0" max="100" inputmode="numeric"></label>
     </div>
     <div class="row">
-      <label>Kolejny kot tego samego właściciela w tym samym czasie<input type="number" id="s_sibP" min="0" max="100" inputmode="numeric" placeholder="%"></label>
+      <label>Drugi kot tego samego właściciela w tym samym czasie<input type="number" id="s_sibP" min="0" max="100" inputmode="numeric" placeholder="%"></label>
+      <label>Trzeci i kolejny kot<input type="number" id="s_sibP3" min="0" max="100" inputmode="numeric" placeholder="%"></label>
     </div>
   </fieldset>
   <div id="s_msg"></div>
@@ -347,7 +348,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 26</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 27</p>
 </form></dialog>
 <script src="pakiety.js"></script>
 <script>
@@ -387,7 +388,7 @@ let mY=ymd(TODAY)[0],mM=ymd(TODAY)[1],selDay=TODAY,catEditing=null,cDelArm=false
 
 /* ---------- zapis ---------- */
 const LS='kocihotel-v1';
-function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');B=o.b||[];N=o.n||8;C=o.c||[];P=o.p||[];CFG={...CFG,...(o.cfg||{})}}catch(e){}migrate()}
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');B=o.b||[];N=o.n||8;C=o.c||[];P=o.p||[];CFG={...CFG,...(o.cfg||{})};if(!CFG.sib2){CFG.sibP=30;CFG.sibP3=40;CFG.sib2=1}}catch(e){}migrate()}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({v:2,b:B,n:N,c:C,p:P,cfg:CFG}));return true}catch(e){banner('Nie udało się zapisać danych w pamięci telefonu.');return false}}
 function findCat(name,owner){return C.find(c=>norm(c.name)===norm(name)&&norm(c.owner)===norm(owner))}
 function ensureCat(name,owner,phone){let c=findCat(name,owner);
@@ -417,8 +418,9 @@ function suggest(d){ // d: {id,catId,owner,from,to}
   if(cat&&num(cat.disc)>0)out.push([num(cat.disc),'stały rabat kota']);
   if(CFG.longN>0&&CFG.longP>0&&n>=CFG.longN)out.push([CFG.longP,'długi pobyt (od '+nights(CFG.longN)+')']);
   if(cat&&CFG.loyN>0&&CFG.loyP>0){const y=ymd(dn(d.from))[0],k=catNightsYear(cat.id,y,dn(d.from),d.id);if(k>=CFG.loyN)out.push([CFG.loyP,'stały gość ('+nights(k)+' w '+y+')'])}
-  if(CFG.sibP>0&&d.owner){const sib=B.find(b=>b.id!==d.id&&norm(b.owner)===norm(d.owner)&&b.catId!==d.catId&&dn(b.from)<dn(d.to)&&dn(d.from)<dn(b.to));
-    if(sib)out.push([CFG.sibP,'kolejny kot właściciela (z '+sib.cat+')'])}
+  if(d.owner&&!(cat&&cat.hodowla)){const ix=B.findIndex(b=>b.id===d.id),sibs=(ix<0?B:B.slice(0,ix)).filter(b=>norm(b.owner)===norm(d.owner)&&b.catId!==d.catId&&dn(b.from)<dn(d.to)&&dn(d.from)<dn(b.to));
+    const k=sibs.length,p=k>=2?(num(CFG.sibP3)||num(CFG.sibP)):k===1?num(CFG.sibP):0;
+    if(p>0)out.push([p,(k>=2?'trzeci':'drugi')+' kot właściciela (z '+sibs.map(b=>b.cat).join(', ')+')'])}
   if(!out.length)return{p:0,why:''};out.sort((a,b)=>b[0]-a[0]);return{p:out[0][0],why:out[0][1]}}
 function revenueIn(b,a0,a1){const k=calc(b);if(!k.n)return 0;return k.total*Math.max(0,Math.min(dn(b.to),a1)-Math.max(dn(b.from),a0))/k.n}
 function nightsIn(b,a0,a1){return Math.max(0,Math.min(dn(b.to),a1)-Math.max(dn(b.from),a0))}
@@ -727,7 +729,7 @@ $('statOut').addEventListener('click',e=>{const c=e.target.closest('.chart .c');
   const a=e.target.closest('a[data-cat]');if(a){e.preventDefault();openCat(C.find(x=>x.id===a.dataset.cat))}});
 
 /* ---------- ustawienia ---------- */
-const SF={s_hotel:'hotel',s_price:'price',s_hodCena:'hodCena',s_longN:'longN',s_longP:'longP',s_loyN:'loyN',s_loyP:'loyP',s_sibP:'sibP'};
+const SF={s_hotel:'hotel',s_price:'price',s_hodCena:'hodCena',s_longN:'longN',s_longP:'longP',s_loyN:'loyN',s_loyP:'loyP',s_sibP:'sibP',s_sibP3:'sibP3'};
 $('setBtn').onclick=()=>{$('s_n').value=N;for(const k in SF)$(k).value=CFG[SF[k]]||'';$('s_hodW').hidden=!KH.hodowla;if(KH.hodowla){$('s_hodN').textContent=KH.hodowla.nazwa;if(!$('s_hodCena').value)$('s_hodCena').value=KH.hodowla.cena}$('s_msg').innerHTML='';$('b_msg').innerHTML='';showLastBk();$('sdlg').showModal()};
 $('sCancel').onclick=()=>$('sdlg').close();
 $('sfrm').addEventListener('submit',e=>{

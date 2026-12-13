@@ -156,6 +156,7 @@ main{max-width:640px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15px;margin-top:14px}
 .chk input{width:24px;height:24px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--acc)}
 .radio{display:flex;gap:16px;margin-top:6px;font-weight:400}.radio label{display:flex;gap:6px;align-items:center;margin:0;font-weight:600}.radio input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--acc)}
+.promo{margin-top:14px;padding:10px 14px;border-radius:12px;background:light-dark(#f7ecf4,#3a2233);font-weight:700}.promo[hidden]{display:none}
 .c_kodInfo{display:block;margin:-6px 0 10px;font-weight:700;color:var(--mute)}.c_kodInfo[hidden]{display:none}
 .pk{display:block;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:400;cursor:pointer}
 .pk input{width:20px;height:20px;min-height:0;margin:0 8px 0 0;display:inline;vertical-align:-4px;accent-color:var(--acc)}
@@ -198,6 +199,7 @@ button.send{width:100%;min-height:54px;font-size:18px;margin-top:18px;background
   <div class="box">
     <h2>Kot</h2>
     <div id="cats"></div>
+    <div class="promo" id="promo" hidden></div>
     <button type="button" id="addCat" style="margin-top:14px">+ Dodaj kolejnego kota</button>
   </div>
 
@@ -235,7 +237,7 @@ const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce'
 const KH=window.KH||{pakiety:[],whatsapp:''};
 const t=new Date(),today=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())).toISOString().slice(0,10);
 $('from').min=today;$('to').min=today;
-const PK=KH.pakiety||[];const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),catKod=d=>((d.querySelector('.c_kod')||{}).value||'').trim(),catHod=d=>!!(KH.hodowla&&KH.hodowla.kod)&&normKod(catKod(d))===normKod(KH.hodowla.kod);
+const PK=KH.pakiety||[];{const r=[].concat(KH.rabatKolejnyKot||[]).map(Number).filter(x=>x>0);const e=document.getElementById('promo');if(e&&r.length){e.textContent='🐾 Drugi kot '+r[0]+'% taniej'+(r.length>1?', trzeci i kolejny '+r[1]+'% taniej!':'!');e.hidden=false}}const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),catKod=d=>((d.querySelector('.c_kod')||{}).value||'').trim(),catHod=d=>!!(KH.hodowla&&KH.hodowla.kod)&&normKod(catKod(d))===normKod(KH.hodowla.kod);
 const allHod=()=>{const B=[...document.querySelectorAll('.catbox')];return B.length>0&&B.every(catHod)};const selPk=()=>{const r=document.querySelector('input[name=pk]:checked');return r?PK[+r.value]:null};
 if(PK.length){$('pkWrap').hidden=false;$('pkList').innerHTML=PK.map((p,i)=>`<label class="pk"><input type="radio" name="pk" value="${i}"><b>${esc(p.nazwa)}</b><span>${KH.weekendJakSwieta?`${p.tydzien} zł dni powszednie (pn–czw) · ${p.swieta} zł weekendy (pt–nd), święta, ferie, wakacje`:`${p.tydzien} zł dni powszednie · ${p.weekend} zł weekend (pt–nd) · ${p.swieta} zł święta, wakacje, ferie`} · ${p.dlugi} zł/doba przy pobycie ${p.dlugiOd||7}+ dób</span>${p.opis?'<span>'+esc(p.opis)+'</span>':''}</label>`).join('')}
 let n=0;
@@ -255,10 +257,10 @@ function addCat(){n++;const d=document.createElement('div');d.className='catbox'
 addCat();$('addCat').onclick=()=>{addCat();upd()};
 function estimate(){const a=$('from').value,b=$('to').value,n=a&&b&&dn(b)>dn(a)?dn(b)-dn(a):0;if(!n)return null;
   const p=selPk(),q=p&&KH.wycena?KH.wycena(p.nazwa,a,b):null;
-  const R=num=>Math.round(num*100)/100,zl=x=>R(x).toLocaleString('pl-PL',{maximumFractionDigits:2})+' zł',rk=+KH.rabatKolejnyKot||0;
+  const R=num=>Math.round(num*100)/100,zl=x=>R(x).toLocaleString('pl-PL',{maximumFractionDigits:2})+' zł',RK=[].concat(KH.rabatKolejnyKot||[]).map(Number),rkAt=i=>i<1||!RK.length?0:RK[Math.min(i-1,RK.length-1)]||0;
   const boxes=[...document.querySelectorAll('.catbox')];let tot=0;const L=[];
   let ok=false;boxes.forEach((d,i)=>{const hod=catHod(d);if(!hod&&!q)return;ok=true;const nm=(d.querySelector('.c_name').value.trim())||('Kot '+(i+1));let base=hod?KH.hodowla.cena*n:q.suma,t=nm+': '+(hod?n+' × '+KH.hodowla.cena+' zł (kod rabatowy)':(q.opis.map(([k,r2,c])=>c?k+'× '+c+' zł':r2).join(' + ')))+' = '+zl(base);
-    if(!hod&&i>0&&rk){const disc=R(base*rk/100);base-=disc;t+=' − rabat '+rk+'% za kolejnego kota = '+zl(base)}
+    const rk=hod?0:rkAt(i);if(rk){const disc=R(base*rk/100);base-=disc;t+=' − '+rk+'% ('+(i===1?'drugi':'trzeci')+' kot) = '+zl(base)}
     if(d.querySelector('.c_barf:checked')){base+=KH.barf*n;t+=' + BARF '+zl(KH.barf*n)}
     tot+=base;L.push(t)});
   if(!ok)return null;
