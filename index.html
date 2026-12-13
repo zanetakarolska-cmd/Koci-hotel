@@ -347,7 +347,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 24</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 25</p>
 </form></dialog>
 <script src="pakiety.js"></script>
 <script>
@@ -820,16 +820,16 @@ function parseText(t){t=String(t||'');if(!/ZGŁOSZENIE POBYTU/i.test(t))return n
   const o={v:2,from:'',to:'',pk:'',owner:'',phone:'',email:'',emName:'',emPhone:'',notes:'',cats:[]};let cat=null,hod=false;
   for(let line of t.split(/\r?\n/)){line=line.replace(/\*/g,'').trim();const i=line.indexOf(':');if(i<1)continue;
     const k=line.slice(0,i).trim(),v=line.slice(i+1).trim(),kl=k.toLowerCase();
-    if(/^kot( \d+)?$/i.test(k)){cat={name:v,age:'',chip:'',castr:'',vacc:'',food:'',meds:'',felv:'',giardia:'',barf:false};o.cats.push(cat);continue}
+    if(/^kot( \d+)?$/i.test(k)){cat={name:v,age:'',chip:'',castr:'',vacc:'',food:'',meds:'',felv:'',giardia:'',barf:false,hodowla:undefined};o.cats.push(cat);continue}
     if(kl==='przyjazd'){o.from=iso(v);continue}if(kl==='wyjazd'){o.to=iso(v);continue}
-    if(kl.startsWith('z hodowli')){hod=/^tak/i.test(v);continue}
+    if(kl.startsWith('z hodowli')){if(cat)cat.hodowla=/^tak/i.test(v);else hod=/^tak/i.test(v);continue}
     if(kl==='uwagi'){o.notes=v;continue}
     if(cat){if(kl==='wiek')cat.age=v;else if(kl==='kastracja')cat.castr=v;else if(kl==='chip')cat.chip=v;
       else if(kl==='szczepienie'){cat.vacc=iso(v);if(cat.vacc){const[y,m,d]=cat.vacc.split('-').map(Number);cat.vaccTo=new Date(Date.UTC(y+2,m-1,d)).toISOString().slice(0,10)}}
-      else if(kl==='felv/fiv')cat.felv=v;else if(kl==='giardia')cat.giardia=v;else if(kl==='karma')cat.food=v;else if(kl==='barf hotelu')cat.barf=/^tak/i.test(v);else if(kl==='leki')cat.meds=v;continue}
+      else if(kl.startsWith('z hodowli'))cat.hodowla=/^tak/i.test(v); else if(kl==='felv/fiv')cat.felv=v;else if(kl==='giardia')cat.giardia=v;else if(kl==='karma')cat.food=v;else if(kl==='barf hotelu')cat.barf=/^tak/i.test(v);else if(kl==='leki')cat.meds=v;continue}
     if(kl==='pakiet')o.pk=v;else if(kl==='opiekun')o.owner=v;else if(kl==='telefon')o.phone=v;else if(kl==='e-mail')o.email=v;
     else if(kl==='kontakt awaryjny'){const j=v.lastIndexOf(',');o.emName=j>0?v.slice(0,j).trim():v;o.emPhone=j>0?v.slice(j+1).trim():''}}
-  o.cats.forEach(c=>c.hodowla=hod);
+  o.cats.forEach(c=>{if(c.hodowla===undefined)c.hodowla=hod});
   if(!o.from||!o.to||!o.owner||!o.phone||!o.cats.length)return null;return o}
 const reqKey=o=>[o.phone,o.from,o.to,o.cats.map(c=>c.name).join('|'),o.sent||''].join('#');
 function addReq(text){const o=decodeReq(text)||parseText(text);
