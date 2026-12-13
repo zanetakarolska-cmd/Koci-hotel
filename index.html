@@ -375,7 +375,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 const KH=window.KH||{},PKG=KH.pakiety||[];
 const pkgQuote=(name,from,to)=>KH.wycena?KH.wycena(name,from,to):null;
-const quoteNote=q=>q.opis.map(([i,r,c])=>i+'× '+r+' '+c+' zł').join(', ');
+const quoteNote=q=>q.opis.map(([i,r,c])=>c?i+'× '+r+' '+c+' zł':r).join(', ');
 let P=[],B=[],C=[],N=8,CFG={hotel:'',price:0,longN:0,longP:0,loyN:0,loyP:0,sibP:0};
 let view='grafik',rmode='2w',start=TODAY-2,DAYS=SMALL?14:28,filter='now',editing=null,delArm=false;
 let mY=ymd(TODAY)[0],mM=ymd(TODAY)[1],selDay=TODAY,catEditing=null,cDelArm=false;

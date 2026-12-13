@@ -241,7 +241,7 @@ function addCat(){n++;const d=document.createElement('div');d.className='catbox'
 addCat();$('addCat').onclick=()=>{addCat();upd()};
 function upd(){const a=$('from').value,b=$('to').value;if(a)$('to').min=a;$('nights').textContent=a&&b&&dn(b)>dn(a)?nights(dn(b)-dn(a)):'';
   const p=selPk(),q=p&&KH.wycena&&KH.wycena(p.nazwa,a,b),cats=Math.max(1,document.querySelectorAll('.catbox').length),barf=document.querySelectorAll('.c_barf:checked').length;
-  if(q){const tot=q.suma*cats+(barf?barf*KH.barf*q.noce:0);$('quote').hidden=false;$('quote').innerHTML='Szacunkowy koszt: <b>'+tot+' zł</b>'+(cats>1?' za '+cats+' koty':'')+'<br><span style="font-weight:400;font-size:14px">'+q.opis.map(([i,r,c])=>i+'× '+r+' '+c+' zł').join(', ')+(barf?', BARF hotelu':'')+'. Ostateczną kwotę podam w potwierdzeniu.</span>'}else $('quote').hidden=true}
+  if(q){const tot=q.suma*cats+(barf?barf*KH.barf*q.noce:0);$('quote').hidden=false;$('quote').innerHTML='Szacunkowy koszt: <b>'+tot+' zł</b>'+(cats>1?' za '+cats+' koty':'')+'<br><span style="font-weight:400;font-size:14px">'+q.opis.map(([i,r,c])=>c?i+'× '+r+' '+c+' zł':r).join(', ')+(barf?', BARF hotelu':'')+'. Ostateczną kwotę podam w potwierdzeniu.</span>'}else $('quote').hidden=true}
 document.addEventListener('change',e=>{if(e.target.matches('input[name=pk],.c_barf'))upd()});
 $('from').onchange=upd;$('to').onchange=upd;
 const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
