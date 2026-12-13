@@ -315,6 +315,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <label>Liczba miejsc w hotelu<input type="number" id="s_n" min="1" max="30" inputmode="numeric"></label>
     <label>Cena za noc (zł)<input type="number" id="s_price" min="0" step="1" inputmode="decimal"></label>
   </div>
+  <label id="s_hodW">Cena za dobę dla kotów z hodowli <span id="s_hodN"></span> (zł)<input type="number" id="s_hodCena" min="0" step="1" inputmode="decimal"></label>
   <label>Nazwa hotelu (w potwierdzeniach)<input id="s_hotel" autocomplete="off" placeholder="Kocie Wakacje"></label>
   <fieldset><legend>Rabaty proponowane automatycznie</legend>
     <p class="sample" style="margin:4px 0 0">Wpisz 0, żeby wyłączyć. Gdy pasuje kilka, proponuję największy. W rezerwacji zawsze możesz go zmienić.</p>
@@ -376,6 +377,8 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 const KH=window.KH||{},PKG=KH.pakiety||[];
 const pkgQuote=(name,from,to)=>KH.wycena?KH.wycena(name,from,to):null;
+const hodPrice=()=>num(CFG.hodCena)>0?num(CFG.hodCena):num(KH.hodowla?.cena);
+const catPrice=c=>c?(c.hodowla&&KH.hodowla?hodPrice():num(c.price)):0;
 const quoteNote=q=>q.opis.map(([i,r,c])=>c?i+'× '+r+' '+c+' zł':r).join(', ');
 let P=[],B=[],C=[],N=8,CFG={hotel:'',price:0,longN:0,longP:0,loyN:0,loyP:0,sibP:0};
 let view='grafik',rmode='2w',start=TODAY-2,DAYS=SMALL?14:28,filter='now',editing=null,delArm=false;
@@ -522,7 +525,7 @@ $('catList').addEventListener('click',e=>{const it=e.target.closest('.item');if(
 $('addCat').onclick=()=>openCat(null);
 const CF=['name','owner','phone','email','breed','born','vacc','disc','price','chip','castr','emerg','food','meds','notes'];
 function openCat(c){catEditing=c;cDelArm=false;$('cDel').textContent='Usuń';$('cDel').style.display=c?'':'none';$('cBook').style.display=c?'':'none';
-  $('cT').textContent=c?c.name:'Nowy kot';CF.forEach(k=>$('c_'+k).value=c?.[k]??'');$('c_hodW').hidden=!KH.hodowla;$('c_hod').checked=!!c?.hodowla;if(KH.hodowla)$('c_hodL').textContent='Kot z mojej hodowli '+KH.hodowla.nazwa+' (stała cena '+KH.hodowla.cena+' zł za dobę)';$('c_msg').innerHTML='';
+  $('cT').textContent=c?c.name:'Nowy kot';CF.forEach(k=>$('c_'+k).value=c?.[k]??'');$('c_hodW').hidden=!KH.hodowla;$('c_hod').checked=!!c?.hodowla;if(KH.hodowla)$('c_hodL').textContent='Kot z mojej hodowli '+KH.hodowla.nazwa+' (stała cena '+hodPrice()+' zł za dobę, zmienisz ją w Ustawieniach)';$('c_msg').innerHTML='';
   let h='';if(c){const L=B.filter(b=>b.catId===c.id).sort((a,b)=>dn(b.from)-dn(a.from));
     if(L.length){const Y={};for(const b of L){for(let d=dn(b.from);d<dn(b.to);d++){const y=ymd(d)[0];(Y[y]=Y[y]||{n:0,z:0}).n++}const y0=ymd(dn(b.from))[0];(Y[y0]=Y[y0]||{n:0,z:0}).z+=calc(b).total}
       h='<h3 style="font-family:Fredoka;font-weight:600;margin:10px 0 4px">Pobyty</h3><div class="yr">'+Object.keys(Y).sort().reverse().map(y=>`<span>${y}: ${nights(Y[y].n)} · ${zl(Y[y].z)}</span>`).join('')+'</div>'+
@@ -539,7 +542,7 @@ $('cDel').onclick=()=>{const c=catEditing,k=B.filter(b=>b.catId===c.id).length;
 $('cfrm').addEventListener('submit',e=>{e.preventDefault();const v={};CF.forEach(k=>v[k]=$('c_'+k).value.trim());
   if(!v.name||!v.owner){$('c_msg').innerHTML='<div class="msg bad">Wpisz imię kota i właściciela.</div>';return}
   const dup=findCat(v.name,v.owner);if(dup&&dup!==catEditing){$('c_msg').innerHTML='<div class="msg bad">Taki kot z tym właścicielem już jest w kartotece.</div>';return}
-  v.hodowla=$('c_hod').checked;if(v.hodowla&&KH.hodowla&&v.price==='')v.price=String(KH.hodowla.cena);
+  v.hodowla=$('c_hod').checked;
   v.disc=v.disc===''?'':Math.min(100,Math.max(0,num(v.disc)));v.price=v.price===''?'':Math.max(0,num(v.price));
   if(catEditing){Object.assign(catEditing,v);for(const b of B)if(b.catId===catEditing.id){b.cat=v.name;b.owner=v.owner;if(v.phone)b.phone=v.phone}}
   else C.push({id:uid('k'),...v,created:new Date().toISOString()});
@@ -572,13 +575,13 @@ function draft(){const name=$('f_cat').value,owner=$('f_owner').value,cat=findCa
   return{id:editing?.id,catId:cat?.id,cat:name,owner,from:$('f_from').value,to:$('f_to').value,price:$('f_price').value,disc:$('f_disc').value,extra:$('f_extra').value,paid:$('f_paid').value,...pkgBase($('f_pkg').value,$('f_from').value,$('f_to').value)}}
 function pkgBase(name,from,to){const q=name&&pkgQuote(name,from,to);return q?{base:q.suma,baseNote:quoteNote(q)}:{base:'',baseNote:''}}
 function upd(){let d=draft();
-  if(!$('f_price').dataset.manual){const c=d.catId&&C.find(x=>x.id===d.catId);const pk=PKG.find(x=>x.nazwa===$('f_pkg').value);const pr=c&&num(c.price)>0?num(c.price):pk?'':(CFG.price||'');$('f_price').placeholder=pk?'wg cennika':'';if(String($('f_price').value)!==String(pr)){$('f_price').value=pr;d=draft()}}
+  if(!$('f_price').dataset.manual){const c=d.catId&&C.find(x=>x.id===d.catId);const pk=PKG.find(x=>x.nazwa===$('f_pkg').value);const pr=catPrice(c)>0?catPrice(c):pk?'':(CFG.price||'');$('f_price').placeholder=pk?'wg cennika':'';if(String($('f_price').value)!==String(pr)){$('f_price').value=pr;d=draft()}}
   const s=suggest(d);
   if(!$('f_disc').dataset.manual)$('f_disc').value=s.p||'';
   const cat=d.catId&&C.find(c=>c.id===d.catId);
   let info='';if(cat){const bits=[];if(cat.food)bits.push('🍽 '+esc(cat.food));if(cat.meds)bits.push('💊 '+esc(cat.meds));if(cat.notes)bits.push('📝 '+esc(cat.notes));
     if(cat.vacc&&d.to&&dn(cat.vacc)<dn(d.to))bits.push('<b style="color:var(--bad)">⚠ Szczepienie ważne tylko do '+fmtY(dn(cat.vacc))+'</b>');
-    const k=catNightsYear(cat.id,ymd(TODAY)[0],null,d.id);info='<b>Stały gość</b>: '+nights(k)+' w tym roku'+(num(cat.price)>0?' · własna cena '+zl(cat.price)+'/noc':'')+(bits.length?'<br>'+bits.join('<br>'):'')}
+    const k=catNightsYear(cat.id,ymd(TODAY)[0],null,d.id);info='<b>Stały gość</b>: '+nights(k)+' w tym roku'+(catPrice(cat)>0?(cat.hodowla?' · '+esc(KH.hodowla.nazwa)+' ':' · własna cena ')+zl(catPrice(cat))+'/noc':'')+(bits.length?'<br>'+bits.join('<br>'):'')}
   else if(d.cat&&d.owner)info='Nowy kot, dopiszę go do kartoteki.';
   $('f_catinfo').innerHTML=info;
   const k=calc(d);
@@ -723,8 +726,8 @@ $('statOut').addEventListener('click',e=>{const c=e.target.closest('.chart .c');
   const a=e.target.closest('a[data-cat]');if(a){e.preventDefault();openCat(C.find(x=>x.id===a.dataset.cat))}});
 
 /* ---------- ustawienia ---------- */
-const SF={s_hotel:'hotel',s_price:'price',s_longN:'longN',s_longP:'longP',s_loyN:'loyN',s_loyP:'loyP',s_sibP:'sibP'};
-$('setBtn').onclick=()=>{$('s_n').value=N;for(const k in SF)$(k).value=CFG[SF[k]]||'';$('s_msg').innerHTML='';$('b_msg').innerHTML='';showLastBk();$('sdlg').showModal()};
+const SF={s_hotel:'hotel',s_price:'price',s_hodCena:'hodCena',s_longN:'longN',s_longP:'longP',s_loyN:'loyN',s_loyP:'loyP',s_sibP:'sibP'};
+$('setBtn').onclick=()=>{$('s_n').value=N;for(const k in SF)$(k).value=CFG[SF[k]]||'';$('s_hodW').hidden=!KH.hodowla;if(KH.hodowla){$('s_hodN').textContent=KH.hodowla.nazwa;if(!$('s_hodCena').value)$('s_hodCena').value=KH.hodowla.cena}$('s_msg').innerHTML='';$('b_msg').innerHTML='';showLastBk();$('sdlg').showModal()};
 $('sCancel').onclick=()=>$('sdlg').close();
 $('sfrm').addEventListener('submit',e=>{
   e.preventDefault();const n=Math.round(+$('s_n').value);
@@ -832,10 +835,10 @@ function acceptReq(i){const o=P[i],made=[],y=ymd(TODAY)[0];const pk=PKG.find(x=>
   if(freePlaces(o.from,o.to).length<o.cats.length){renderReqs();return}
   for(const rc of o.cats){const cat=ensureCat(rc.name,o.owner,o.phone);
     Object.assign(cat,{phone:cat.phone||o.phone,email:o.email||cat.email||'',emerg:(o.emName+' '+o.emPhone).trim()||cat.emerg||'',chip:rc.chip||cat.chip||'',vacc:rc.vaccTo||cat.vacc||'',castr:rc.castr||cat.castr||'',food:rc.food||cat.food||'',meds:rc.meds||cat.meds||''});
-    if(rc.hodowla&&KH.hodowla){cat.hodowla=true;cat.price=num(KH.hodowla.cena)}
+    if(rc.hodowla&&KH.hodowla)cat.hodowla=true;
     const age=num(rc.age);if(age>0&&age<40&&!cat.born)cat.born=y-Math.floor(age);
     const b={id:uid('r'),catId:cat.id,cat:cat.name,owner:cat.owner,phone:o.phone,from:o.from,to:o.to,place:freePlaces(o.from,o.to)[0],notes:o.notes||'',pkg:o.pk||'',
-      price:num(cat.price)>0?num(cat.price):pk?'':(CFG.price||''),...(pk&&!(num(cat.price)>0)?pkgBase(pk.nazwa,o.from,o.to):{}),extra:rc.barf?num(KH.barf)*(dn(o.to)-dn(o.from)):'',extraN:rc.barf?'BARF hotelu':'',paid:'',created:o.sent||new Date().toISOString(),reqKey:o.key};
+      price:catPrice(cat)>0?catPrice(cat):pk?'':(CFG.price||''),...(pk&&!(catPrice(cat)>0)?pkgBase(pk.nazwa,o.from,o.to):{}),extra:rc.barf?num(KH.barf)*(dn(o.to)-dn(o.from)):'',extraN:rc.barf?'BARF hotelu':'',paid:'',created:o.sent||new Date().toISOString(),reqKey:o.key};
     const sg=suggest(b);b.disc=sg.p||'';B.push(b);made.push(b)}
   P.splice(i,1);lsSave();render();updReqN();
   const link=waLink(o.phone,confirmText(made));
