@@ -13,7 +13,8 @@ window.KH = {
       opis: 'Wszystko z Opieki z uwagą oraz indywidualny plan pobytu, łagodna adaptacja i wsparcie behawioralne.' }
   ],
   weekendJakSwieta: false, // true = weekend (pt–nd) w krótkich pobytach po stawce świątecznej
-  /* krótki pobyt nigdy nie kosztuje więcej niż dlugiOd × dlugi (liczone automatycznie) */
+  /* krótki pobyt kosztuje zawsze trochę mniej niż 7 dób: każda doba krócej = co najmniej o tyle zł taniej */
+  taniejZaDobe: 10,
   barf: 25, // BARF hotelu, zł za dobę
   /* Okresy liczone po cenie "święta / wakacje / ferie" (od – do, włącznie). Dni ustawowo wolne doliczają się same. */
   okresy: [
@@ -51,9 +52,9 @@ window.KH = {
       else { const w = new Date(d * DAY).getUTCDay(); if (w === 5 || w === 6 || w === 0) { if (K.weekendJakSwieta) { r = 'weekend / święta / ferie'; c = p.swieta; } else { r = 'weekend'; c = p.weekend; } } else { r = 'dni powszednie'; c = p.tydzien; } }
       const k = r + '|' + c; grp[k] = (grp[k] || 0) + 1; suma += c;
     }
-    const limit = p.dlugi ? p.dlugi * (p.dlugiOd || 7) : 0;
-    if (limit && n < (p.dlugiOd || 7) && suma > limit) {
-      return { suma: limit, noce: n, opis: [[n, n + ' dób, cena maksymalna jak za ' + (p.dlugiOd || 7) + ' dób (' + (p.dlugiOd || 7) + ' × ' + p.dlugi + ' zł)', 0]] };
+    const D7 = p.dlugiOd || 7, limit = p.dlugi ? p.dlugi * D7 - (K.taniejZaDobe || 0) * (D7 - n) : 0;
+    if (limit && n < D7 && suma > limit) {
+      return { suma: limit, noce: n, opis: [[n, n + ' dób: cena obniżona, bo taniej niż ' + D7 + ' dób (' + (p.dlugi * D7) + ' zł)', 0]] };
     }
     return { suma, noce: n, opis: Object.entries(grp).map(([k, ile]) => { const [r, c] = k.split('|'); return [ile, r, +c]; }) };
   };
