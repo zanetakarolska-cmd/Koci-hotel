@@ -8,3 +8,5 @@ Przy każdej zmianie plików podbij `VERSION` w `sw.js`, żeby telefony pobrały
 
 Ankieta dla klientów: `rezerwacja/index.html` (adres …/Koci-hotel/rezerwacja/). `ankieta.html` tylko przekierowuje.
 Pakiety, ceny, okresy świąteczne i numer WhatsApp: `pakiety.js`.
+
+Rabat za kolejnego kota: `rabatKolejnyKot` w pakiety.js ([drugi, trzeci i kolejny] w %), w aplikacji: Ustawienia.
