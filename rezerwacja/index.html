@@ -278,12 +278,16 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('msg').i
   if(!$('ok1').checked)return bad('Potwierdź zabezpieczenie kota przed pchłami i ektopasożytami.');
   if(!$('ok3').checked)return bad('Potwierdź, że znasz i akceptujesz regulamin hotelu.');if(!$('ok2').checked)return bad('Zaznacz zgodę na przetwarzanie danych.');
   const o={v:1,from,to,pk,owner:v('owner'),phone:v('phone'),email:v('email'),emName:v('emName'),emPhone:v('emPhone'),notes:v('notes'),cats,sent:new Date().toISOString()};
-  const L=['🐈 *Zgłoszenie pobytu – '+(KH.hotel||'hotel dla kotów')+'*','','*Termin:* '+fmt(from)+' → '+fmt(to)+' ('+nights(dn(to)-dn(from))+')'];
-  if(pk)L.push('*Pakiet:* '+pk);{const q=pk&&KH.wycena&&KH.wycena(pk,from,to);{const n=dn(to)-dn(from),bf=cats.filter(c=>c.barf).length*KH.barf*n;if(isHod())L.push('Z hodowli '+KH.hodowla.nazwa+' · szacunkowo: '+(cats.length*KH.hodowla.cena*n+bf)+' zł');else if(q)L.push('Szacunkowo: '+(q.suma*cats.length+bf)+' zł')}}
-  L.push('','*Opiekun:* '+o.owner,'Tel: '+o.phone+(o.email?', '+o.email:''),'Kontakt awaryjny: '+o.emName+', '+o.emPhone);
-  cats.forEach(c=>{L.push('','*Kot: '+c.name+'*','Wiek: '+c.age+' · Kastracja: '+c.castr+(c.chip?' · Chip: '+c.chip:''),'Szczepienie: '+c.vacc,'Badanie FeLV/FIV: '+c.felv+' · Pasożyty (giardia): '+c.giardia);if(c.food)L.push('Karma: '+c.food);if(c.barf)L.push('BARF hotelu: tak');if(c.meds)L.push('Leki: '+c.meds)});
-  if(o.notes)L.push('','Uwagi: '+o.notes);
-  L.push('','✅ Kot zostanie zabezpieczony przed pchłami i ektopasożytami i będzie miał skrócone pazurki.','✅ Akceptuję regulamin hotelu.','','(kod dla aplikacji, nie zmieniaj)','KH1:'+enc(o));
+  const n=dn(to)-dn(from),pl=x=>{const[y,m,d]=x.split('-');return d+'.'+m+'.'+y},wdn=x=>WD[new Date(dn(x)*DAY).getUTCDay()];
+  const L=['🐈 *ZGŁOSZENIE POBYTU*',(KH.hotel||'Hotel dla kotów'),'','*Przyjazd:* '+wdn(from)+' '+pl(from),'*Wyjazd:* '+wdn(to)+' '+pl(to)+' ('+n+(n===1?' doba':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?' doby':' dób')+')'];
+  if(KH.hodowla)L.push('*Z hodowli '+KH.hodowla.nazwa+':* '+(isHod()?'tak':'nie'));
+  if(pk)L.push('*Pakiet:* '+pk);
+  {const q=pk&&KH.wycena&&KH.wycena(pk,from,to),bf=cats.filter(c=>c.barf).length*KH.barf*n;const est=isHod()?cats.length*KH.hodowla.cena*n+bf:q?q.suma*cats.length+bf:0;if(est)L.push('*Szacunkowo:* '+est+' zł')}
+  L.push('','*Opiekun:* '+o.owner,'*Telefon:* '+o.phone);if(o.email)L.push('*E-mail:* '+o.email);L.push('*Kontakt awaryjny:* '+o.emName+', '+o.emPhone);
+  cats.forEach((c,i)=>{L.push('','*Kot'+(cats.length>1?' '+(i+1):'')+':* '+c.name,'Wiek: '+c.age,'Kastracja: '+c.castr);if(c.chip)L.push('Chip: '+c.chip);
+    L.push('Szczepienie: '+pl(c.vacc),'FeLV/FIV: '+c.felv,'Giardia: '+c.giardia);if(c.food)L.push('Karma: '+c.food);L.push('BARF hotelu: '+(c.barf?'tak':'nie'));if(c.meds)L.push('Leki: '+c.meds)});
+  if(o.notes)L.push('','*Uwagi:* '+o.notes.replace(/\n+/g,' '));
+  L.push('','Pchły, ektopasożyty i pazurki: potwierdzone','Regulamin: zaakceptowany');
   link='https://wa.me/'+KH.whatsapp+'?text='+encodeURIComponent(L.join('\n'));
   $('msg').innerHTML='';location.href=link;setTimeout(()=>{$('f').hidden=true;$('done').hidden=false;window.scrollTo(0,0)},600)});
 $('again').onclick=e=>{e.preventDefault();if(link)location.href=link};
