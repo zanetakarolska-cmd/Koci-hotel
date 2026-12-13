@@ -347,7 +347,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 25</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 26</p>
 </form></dialog>
 <script src="pakiety.js"></script>
 <script>
@@ -822,6 +822,7 @@ function parseText(t){t=String(t||'');if(!/ZGŁOSZENIE POBYTU/i.test(t))return n
     const k=line.slice(0,i).trim(),v=line.slice(i+1).trim(),kl=k.toLowerCase();
     if(/^kot( \d+)?$/i.test(k)){cat={name:v,age:'',chip:'',castr:'',vacc:'',food:'',meds:'',felv:'',giardia:'',barf:false,hodowla:undefined};o.cats.push(cat);continue}
     if(kl==='przyjazd'){o.from=iso(v);continue}if(kl==='wyjazd'){o.to=iso(v);continue}
+    if(kl==='kod rabatowy'){if(cat){const N=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');cat.kod=v;cat.hodowla=!!KH.hodowla?.kod&&N(v)===N(KH.hodowla.kod)}continue}
     if(kl.startsWith('z hodowli')){if(cat)cat.hodowla=/^tak/i.test(v);else hod=/^tak/i.test(v);continue}
     if(kl==='uwagi'){o.notes=v;continue}
     if(cat){if(kl==='wiek')cat.age=v;else if(kl==='kastracja')cat.castr=v;else if(kl==='chip')cat.chip=v;

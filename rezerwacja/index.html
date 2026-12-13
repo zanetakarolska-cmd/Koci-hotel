@@ -156,6 +156,7 @@ main{max-width:640px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15px;margin-top:14px}
 .chk input{width:24px;height:24px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--acc)}
 .radio{display:flex;gap:16px;margin-top:6px;font-weight:400}.radio label{display:flex;gap:6px;align-items:center;margin:0;font-weight:600}.radio input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--acc)}
+.c_kodInfo{display:block;margin:-6px 0 10px;font-weight:700;color:var(--mute)}.c_kodInfo[hidden]{display:none}
 .pk{display:block;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:400;cursor:pointer}
 .pk input{width:20px;height:20px;min-height:0;margin:0 8px 0 0;display:inline;vertical-align:-4px;accent-color:var(--acc)}
 .pk b{font-weight:700}.pk span{display:block;color:var(--mute);font-size:14px;margin-left:28px}
@@ -234,14 +235,14 @@ const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce'
 const KH=window.KH||{pakiety:[],whatsapp:''};
 const t=new Date(),today=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())).toISOString().slice(0,10);
 $('from').min=today;$('to').min=today;
-const PK=KH.pakiety||[];const catHod=d=>!!KH.hodowla&&(d.querySelector('input[name^=hod]:checked')||{}).value==='tak';
+const PK=KH.pakiety||[];const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),catKod=d=>((d.querySelector('.c_kod')||{}).value||'').trim(),catHod=d=>!!(KH.hodowla&&KH.hodowla.kod)&&normKod(catKod(d))===normKod(KH.hodowla.kod);
 const allHod=()=>{const B=[...document.querySelectorAll('.catbox')];return B.length>0&&B.every(catHod)};const selPk=()=>{const r=document.querySelector('input[name=pk]:checked');return r?PK[+r.value]:null};
 if(PK.length){$('pkWrap').hidden=false;$('pkList').innerHTML=PK.map((p,i)=>`<label class="pk"><input type="radio" name="pk" value="${i}"><b>${esc(p.nazwa)}</b><span>${KH.weekendJakSwieta?`${p.tydzien} zł dni powszednie (pn–czw) · ${p.swieta} zł weekendy (pt–nd), święta, ferie, wakacje`:`${p.tydzien} zł dni powszednie · ${p.weekend} zł weekend (pt–nd) · ${p.swieta} zł święta, wakacje, ferie`} · ${p.dlugi} zł/doba przy pobycie ${p.dlugiOd||7}+ dób</span>${p.opis?'<span>'+esc(p.opis)+'</span>':''}</label>`).join('')}
 let n=0;
 function addCat(){n++;const d=document.createElement('div');d.className='catbox';d.innerHTML=`
   ${n>1?'<h3 style="font-family:Fredoka;font-weight:600;margin:10px 0 0">Kot '+n+' <button type="button" class="rm" style="min-height:32px;padding:0 10px;float:right">Usuń</button></h3>':''}
   <div class="row"><label>Imię kota *<input class="c_name" required></label><label>Wiek (lata) *<input class="c_age" required inputmode="decimal"></label></div>
-  ${KH.hodowla?`<label style="margin-bottom:0">Czy kot pochodzi z hodowli ${esc(KH.hodowla.nazwa)}? *</label><div class="radio"><label><input type="radio" name="hod${n}" value="tak"> tak</label><label><input type="radio" name="hod${n}" value="nie"> nie</label></div>`:''}
+  ${KH.hodowla?`<label>Kod rabatowy (jeśli masz)<input class="c_kod" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><small class="c_kodInfo" hidden></small>`:''}
   <label>Numer chip<input class="c_chip" inputmode="numeric"></label>
   <label style="margin-bottom:0">Kastracja / sterylizacja *</label><div class="radio"><label><input type="radio" name="castr${n}" value="tak"> tak</label><label><input type="radio" name="castr${n}" value="nie"> nie</label></div>
   <label>Data ostatniego szczepienia *<input class="c_vacc" type="date" required></label>
@@ -256,7 +257,7 @@ function estimate(){const a=$('from').value,b=$('to').value,n=a&&b&&dn(b)>dn(a)?
   const p=selPk(),q=p&&KH.wycena?KH.wycena(p.nazwa,a,b):null;
   const R=num=>Math.round(num*100)/100,zl=x=>R(x).toLocaleString('pl-PL',{maximumFractionDigits:2})+' zł',rk=+KH.rabatKolejnyKot||0;
   const boxes=[...document.querySelectorAll('.catbox')];let tot=0;const L=[];
-  let ok=false;boxes.forEach((d,i)=>{const hod=catHod(d);if(!hod&&!q)return;ok=true;const nm=(d.querySelector('.c_name').value.trim())||('Kot '+(i+1));let base=hod?KH.hodowla.cena*n:q.suma,t=nm+': '+(hod?n+' × '+KH.hodowla.cena+' zł ('+KH.hodowla.nazwa+')':(q.opis.map(([k,r2,c])=>c?k+'× '+c+' zł':r2).join(' + ')))+' = '+zl(base);
+  let ok=false;boxes.forEach((d,i)=>{const hod=catHod(d);if(!hod&&!q)return;ok=true;const nm=(d.querySelector('.c_name').value.trim())||('Kot '+(i+1));let base=hod?KH.hodowla.cena*n:q.suma,t=nm+': '+(hod?n+' × '+KH.hodowla.cena+' zł (kod rabatowy)':(q.opis.map(([k,r2,c])=>c?k+'× '+c+' zł':r2).join(' + ')))+' = '+zl(base);
     if(!hod&&i>0&&rk){const disc=R(base*rk/100);base-=disc;t+=' − rabat '+rk+'% za kolejnego kota = '+zl(base)}
     if(d.querySelector('.c_barf:checked')){base+=KH.barf*n;t+=' + BARF '+zl(KH.barf*n)}
     tot+=base;L.push(t)});
@@ -267,7 +268,8 @@ function upd(){const a=$('from').value,b=$('to').value;if(a)$('to').min=a;$('nig
   const html=e?'<b>Szacunkowy koszt: '+e.zl(e.tot)+'</b><br><span style="font-weight:400;font-size:14px">'+e.lines.map(esc).join('<br>')+'<br>Ostateczną kwotę podam w potwierdzeniu.</span>':'';
   ['quote','quote2'].forEach(id=>{$(id).hidden=!e;$(id).innerHTML=html})}
 document.addEventListener('input',e=>{if(e.target.matches('.c_name'))upd()});
-document.addEventListener('change',e=>{if(e.target.matches('input[name=pk],input[name^=hod],.c_barf'))upd()});
+document.addEventListener('change',e=>{if(e.target.matches('input[name=pk],.c_barf'))upd()});
+document.addEventListener('input',e=>{if(e.target.matches('.c_kod')){const d=e.target.closest('.catbox'),i=d.querySelector('.c_kodInfo'),v=catKod(d);i.hidden=!v;i.textContent=catHod(d)?'✓ Kod przyjęty':'Nieznany kod';upd()}});
 $('from').onchange=upd;$('to').onchange=upd;
 const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 let link='';
@@ -279,8 +281,8 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('msg').i
   if(!v('owner')||!v('phone'))return bad('Podaj imię, nazwisko i telefon.');
   if(!v('emName')||!v('emPhone'))return bad('Podaj kontakt awaryjny.');
   const cats=[];for(const d of document.querySelectorAll('.catbox')){const q=c=>d.querySelector(c).value.trim(),cs=d.querySelector('input[type=radio]:checked');
-    const c={name:q('.c_name'),age:q('.c_age'),chip:q('.c_chip'),castr:cs?cs.value:'',vacc:q('.c_vacc'),food:q('.c_food'),meds:q('.c_meds'),felv:(d.querySelector('input[name^=felv]:checked')||{}).value||'',giardia:(d.querySelector('input[name^=giar]:checked')||{}).value||'',barf:!!(d.querySelector('.c_barf')||{}).checked,hodowla:catHod(d)};
-    if(KH.hodowla&&!d.querySelector('input[name^=hod]:checked'))return bad('Zaznacz, czy kot '+esc(q('.c_name')||'')+' pochodzi z hodowli '+esc(KH.hodowla.nazwa)+'.');
+    const c={name:q('.c_name'),age:q('.c_age'),chip:q('.c_chip'),castr:cs?cs.value:'',vacc:q('.c_vacc'),food:q('.c_food'),meds:q('.c_meds'),felv:(d.querySelector('input[name^=felv]:checked')||{}).value||'',giardia:(d.querySelector('input[name^=giar]:checked')||{}).value||'',barf:!!(d.querySelector('.c_barf')||{}).checked,hodowla:catHod(d),kod:catKod(d)};
+    if(catKod(d)&&!catHod(d))return bad('Kod rabatowy przy kocie '+esc(q('.c_name')||'')+' jest nieprawidłowy. Popraw go albo usuń.');
     if(c.vacc){const[y,m,dd]=c.vacc.split('-').map(Number);c.vaccTo=new Date(Date.UTC(y+2,m-1,dd)).toISOString().slice(0,10)}
     if(!c.name||!c.age)return bad('Podaj imię i wiek każdego kota.');if(!c.castr)return bad('Zaznacz, czy kot '+esc(c.name)+' jest wykastrowany.');if(!c.felv)return bad('Zaznacz, czy kot '+esc(c.name)+' ma aktualne badanie FeLV/FIV.');if(!c.giardia)return bad('Zaznacz, czy kot '+esc(c.name)+' ma aktualne badanie na pasożyty (giardia).');if(!c.vacc)return bad('Podaj datę ostatniego szczepienia kota '+esc(c.name)+'.');
     if(dn(c.vacc)>dn(from)-21)return bad('Szczepienie kota '+esc(c.name)+' musi być wykonane najpóźniej 21 dni przed przyjazdem.');if(dn(c.vaccTo)<dn(to))return bad('Szczepienie kota '+esc(c.name)+' straci ważność przed końcem pobytu. Prosimy o doszczepienie.');cats.push(c)}
@@ -293,7 +295,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('msg').i
   {const e=estimate();if(e)L.push('*Szacunkowo:* '+e.zl(e.tot))}
   L.push('','*Opiekun:* '+o.owner,'*Telefon:* '+o.phone);if(o.email)L.push('*E-mail:* '+o.email);L.push('*Kontakt awaryjny:* '+o.emName+', '+o.emPhone);
   cats.forEach((c,i)=>{L.push('','*Kot'+(cats.length>1?' '+(i+1):'')+':* '+c.name,'Wiek: '+c.age,'Kastracja: '+c.castr);if(c.chip)L.push('Chip: '+c.chip);
-    if(KH.hodowla)L.push('Z hodowli '+KH.hodowla.nazwa+': '+(c.hodowla?'tak':'nie'));L.push('Szczepienie: '+pl(c.vacc),'FeLV/FIV: '+c.felv,'Giardia: '+c.giardia);if(c.food)L.push('Karma: '+c.food);L.push('BARF hotelu: '+(c.barf?'tak':'nie'));if(c.meds)L.push('Leki: '+c.meds)});
+    if(c.kod)L.push('Kod rabatowy: '+c.kod);L.push('Szczepienie: '+pl(c.vacc),'FeLV/FIV: '+c.felv,'Giardia: '+c.giardia);if(c.food)L.push('Karma: '+c.food);L.push('BARF hotelu: '+(c.barf?'tak':'nie'));if(c.meds)L.push('Leki: '+c.meds)});
   if(o.notes)L.push('','*Uwagi:* '+o.notes.replace(/\n+/g,' '));
   L.push('','Pchły, ektopasożyty i pazurki: potwierdzone','Regulamin: zaakceptowany');
   link='https://wa.me/'+KH.whatsapp+'?text='+encodeURIComponent(L.join('\n'));
