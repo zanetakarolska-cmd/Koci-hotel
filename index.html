@@ -247,6 +247,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
       <label>Wpłacono (zł)<input type="number" id="f_paid" min="0" step="1" inputmode="decimal"></label>
     </div>
     <label>Za co dopłata<input id="f_extraN" placeholder="np. podawanie leków" autocomplete="off"></label>
+    <label>Kwota uzgodniona za ten pobyt (zł)<input type="number" id="f_fixed" min="0" step="1" inputmode="decimal" placeholder="puste = liczy się z cennika"></label>
     <div class="calc" id="f_calc"></div>
   </fieldset>
   <label>Uwagi do tego pobytu<textarea id="f_notes"></textarea></label>
@@ -348,10 +349,10 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 35</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 36</p>
 </form></dialog>
 <script src="pakiety.js"></script>
-<script>if((window.KH||{}).wersja!==35&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
+<script>if((window.KH||{}).wersja!==36&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -407,8 +408,8 @@ const overlaps=(a,b)=>+a.place===+b.place&&dn(a.from)<dn(b.to)&&dn(b.from)<dn(a.
 function conflicts(c){return B.filter(b=>b.id!==c.id&&overlaps(b,c))}
 function onDay(d){return B.filter(b=>dn(b.from)<=d&&d<dn(b.to))}
 function calc(b){const n=Math.max(0,dn(b.to)-dn(b.from)),price=num(b.price),base=price>0?n*price:num(b.base),disc=Math.min(100,Math.max(0,num(b.disc))),
-  dAmt=Math.round(base*disc)/100,extra=num(b.extra),total=Math.round((base-dAmt+extra)*100)/100,paid=num(b.paid);
-  return{n,price,base,disc,dAmt,extra,total,paid,due:Math.round((total-paid)*100)/100,priced:base>0||extra>0,note:price>0?'':(b.baseNote||'')}}
+  dAmt=Math.round(base*disc)/100,extra=num(b.extra),fixed=num(b.fixed),calcTot=Math.round((base-dAmt+extra)*100)/100,total=fixed>0?fixed:calcTot,paid=num(b.paid);
+  return{n,price,base,disc,dAmt,extra,total,calcTot,fixed:fixed>0,paid,due:Math.round((total-paid)*100)/100,priced:base>0||extra>0||fixed>0,note:price>0?'':(b.baseNote||'')}}
 function payState(b){const k=calc(b);if(!k.priced)return'';if(k.due<=0.005)return'<span class="pay ok">opłacone</span>';
   if(k.paid>0)return'<span class="pay part">zaliczka, zostało '+zl(k.due)+'</span>';return'<span class="pay no">do zapłaty '+zl(k.due)+'</span>'}
 /* noce kota w danym roku (opcjonalnie tylko przed dniem 'before') */
@@ -577,7 +578,7 @@ function check(){
   m.innerHTML=`<div class="msg ok">${nights(dn(c.to)-dn(c.from))}. Wolnych miejsc w tym terminie: ${free} z ${N}.</div>`;return true
 }
 function draft(){const name=$('f_cat').value,owner=$('f_owner').value,cat=findCat(name,owner);
-  return{id:editing?.id,catId:cat?.id,cat:name,owner,from:$('f_from').value,to:$('f_to').value,price:$('f_price').value,disc:$('f_disc').value,extra:$('f_extra').value,paid:$('f_paid').value,...pkgBase($('f_pkg').value,$('f_from').value,$('f_to').value)}}
+  return{id:editing?.id,catId:cat?.id,cat:name,owner,from:$('f_from').value,to:$('f_to').value,price:$('f_price').value,disc:$('f_disc').value,extra:$('f_extra').value,paid:$('f_paid').value,fixed:$('f_fixed').value,...pkgBase($('f_pkg').value,$('f_from').value,$('f_to').value)}}
 function pkgBase(name,from,to){const q=name&&pkgQuote(name,from,to);return q?{base:q.suma,baseNote:quoteNote(q)}:{base:'',baseNote:''}}
 function upd(){let d=draft();
   if(!$('f_price').dataset.manual){const c=d.catId&&C.find(x=>x.id===d.catId);const pk=PKG.find(x=>x.nazwa===$('f_pkg').value);const pr=catPrice(c)>0?catPrice(c):pk?'':(CFG.price||'');$('f_price').placeholder=pk?'wg cennika':'';if(String($('f_price').value)!==String(pr)){$('f_price').value=pr;d=draft()}}
@@ -596,7 +597,7 @@ function upd(){let d=draft();
   $('f_calc').innerHTML=(k.price>0?`<div><span>${nights(k.n)} × ${zl(k.price)}</span><span class="money">${zl(k.base)}</span></div>`:`<div><span>${esc($('f_pkg').value)}: ${esc(k.note)}</span><span class="money">${zl(k.base)}</span></div>`)+`
    ${k.disc?`<div><span>Rabat ${k.disc}%</span><span class="money">− ${zl(k.dAmt)}</span></div>`:''}
    ${k.extra?`<div><span>Dopłaty${$('f_extraN').value?' ('+esc($('f_extraN').value)+')':''}</span><span class="money">+ ${zl(k.extra)}</span></div>`:''}
-   <div class="tot"><span>Razem</span><span class="money">${zl(k.total)}</span></div>
+   ${k.fixed?`<div><span>Wg cennika</span><span class="money" style="text-decoration:line-through">${zl(k.calcTot)}</span></div><div class="tot"><span>Kwota uzgodniona</span><span class="money">${zl(k.total)}</span></div>`:`<div class="tot"><span>Razem</span><span class="money">${zl(k.total)}</span></div>`}
    ${k.paid?`<div><span>Wpłacono</span><span class="money">${zl(k.paid)}</span></div><div class="tot"><span>${k.due>0?'Zostało do zapłaty':k.due<0?'Nadpłata':'Opłacone w całości'}</span><span class="money">${zl(Math.abs(k.due))}</span></div>`:''}
    ${s.p?`<span class="why">Proponowany rabat: ${s.p}% (${esc(s.why)})${diff?' <button type="button" id="applyDisc" style="min-height:32px;padding:0 10px;margin-left:6px">Zastosuj</button>':''}</span>`:''}`;
   const ab=$('applyDisc');if(ab)ab.onclick=()=>{$('f_disc').value=s.p;delete $('f_disc').dataset.manual;upd()};
@@ -609,7 +610,7 @@ function openForm(b,place,day,cat){
   const d=day??TODAY;$('f_from').value=b?.from||ds(d);$('f_to').value=b?.to||ds(d+1);
   $('f_pkW').hidden=!PKG.length;$('f_pkg').innerHTML='<option value="">bez pakietu</option>'+PKG.map(x=>`<option>${esc(x.nazwa)}</option>`).join('')+(b?.pkg&&!PKG.find(x=>x.nazwa===b.pkg)?`<option>${esc(b.pkg)}</option>`:'');$('f_pkg').value=b?.pkg||'';
   $('waBtn').style.display=b&&b.phone?'':'none';
-  $('f_price').value=b?(b.price??''):(CFG.price||'');if(b)$('f_price').dataset.manual='1';else delete $('f_price').dataset.manual;$('f_extra').value=b?.extra||'';$('f_extraN').value=b?.extraN||'';$('f_paid').value=b?.paid||'';
+  $('f_price').value=b?(b.price??''):(CFG.price||'');if(b)$('f_price').dataset.manual='1';else delete $('f_price').dataset.manual;$('f_extra').value=b?.extra||'';$('f_extraN').value=b?.extraN||'';$('f_fixed').value=b?.fixed||'';$('f_paid').value=b?.paid||'';
   if(b&&b.disc!==undefined&&b.disc!==''){$('f_disc').value=b.disc;$('f_disc').dataset.manual='1'}else{$('f_disc').value='';delete $('f_disc').dataset.manual}
   fillPlaces(b?.place||place||1);
   $('dlg').showModal();if(!b&&!cat)$('f_cat').focus();
@@ -618,7 +619,7 @@ function openForm(b,place,day,cat){
   if(id==='f_from'&&$('f_to').value&&dn($('f_to').value)<=dn($('f_from').value))$('f_to').value=ds(dn($('f_from').value)+1);
   fillPlaces($('f_place').value)}));
 $('f_place').addEventListener('change',check);
-['f_extra','f_paid','f_extraN','f_owner'].forEach(id=>$(id).addEventListener('input',upd));
+['f_extra','f_paid','f_extraN','f_owner','f_fixed'].forEach(id=>$(id).addEventListener('input',upd));
 $('f_price').addEventListener('input',()=>{$('f_price').dataset.manual='1';upd()});
 $('f_pkg').addEventListener('change',()=>{delete $('f_price').dataset.manual;upd()});
 $('f_disc').addEventListener('input',()=>{$('f_disc').dataset.manual='1';upd()});
@@ -635,7 +636,7 @@ $('frm').addEventListener('submit',e=>{
     cat:$('f_cat').value.trim(),owner:$('f_owner').value.trim(),phone:$('f_phone').value.trim(),
     from:$('f_from').value,to:$('f_to').value,place:+$('f_place').value,notes:$('f_notes').value.trim(),
     price:$('f_price').value===''?'':num($('f_price').value),disc:$('f_disc').value===''?'':Math.min(100,Math.max(0,num($('f_disc').value))),
-    extra:$('f_extra').value===''?'':num($('f_extra').value),pkg:$('f_pkg').value,...($('f_price').value===''?pkgBase($('f_pkg').value,$('f_from').value,$('f_to').value):{base:'',baseNote:''}),extraN:$('f_extraN').value.trim(),paid:$('f_paid').value===''?'':num($('f_paid').value),
+    extra:$('f_extra').value===''?'':num($('f_extra').value),pkg:$('f_pkg').value,...($('f_price').value===''?pkgBase($('f_pkg').value,$('f_from').value,$('f_to').value):{base:'',baseNote:''}),extraN:$('f_extraN').value.trim(),paid:$('f_paid').value===''?'':num($('f_paid').value),fixed:$('f_fixed').value===''?'':num($('f_fixed').value),
     created:editing?.created||new Date().toISOString()};
   if(!b.cat||!b.owner){$('f_msg').innerHTML='<div class="msg bad">Wpisz imię kota i właściciela.</div>';return}
   if(!b.from||!b.to){$('f_msg').innerHTML='<div class="msg bad">Wybierz daty przyjazdu i wyjazdu.</div>';return}
@@ -808,8 +809,10 @@ function confirmText(L){L=[...L].sort((a,b)=>a.cat.localeCompare(b.cat,'pl'));co
   const pk=[...new Set(L.map(b=>b.pkg).filter(Boolean))];if(pk.length)T.push('Pakiet: '+pk.join(', '));
   let tot=0,paid=0,priced=false;const lines=[];
   for(const b of L){const k=calc(b);if(!k.priced)continue;priced=true;tot+=k.total;paid+=k.paid;
+    if(k.fixed){lines.push((L.length>1?b.cat+': ':'')+'kwota uzgodniona '+zl(k.total));continue}
     lines.push((L.length>1?b.cat+': ':'')+(k.price>0?nights(k.n)+' × '+zl(k.price):k.note)+(k.disc?', rabat '+k.disc+'%':'')+(k.extra?', dopłaty '+zl(k.extra)+(b.extraN?' ('+b.extraN+')':''):'')+' = '+zl(k.total))}
-  if(priced){T.push('');lines.forEach(x=>T.push(x));T.push('*Do zapłaty: '+zl(Math.max(0,tot-paid))+'*'+(paid>0?' (wpłacono już '+zl(paid)+')':''),'Płatność w dniu przyjęcia kota.')}
+  const allFixed=L.every(b=>calc(b).fixed);
+  if(priced){T.push('');if(allFixed)T.push('Ustalona kwota za pobyt'+(L.length>1?' ('+L.length+(L.length<5?' koty)':' kotów)'):'')+': '+zl(tot));else lines.forEach(x=>T.push(x));T.push('*Do zapłaty: '+zl(Math.max(0,tot-paid))+'*'+(paid>0?' (wpłacono już '+zl(paid)+')':''),'Płatność w dniu przyjęcia kota.')}
   T.push('','Przypominam: przed przyjazdem kot musi być zabezpieczony przed pchłami i ektopasożytami.','','Do zobaczenia!');
   return T.join('\n')}
 const smsLink=(phone,text)=>'sms:+'+waNum(phone)+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(String(text).replace(/\*/g,''));
@@ -864,13 +867,16 @@ function acceptReq(i){const o=P[i],made=[],y=ymd(TODAY)[0];const pk=PKG.find(x=>
     const b={id:uid('r'),catId:cat.id,cat:cat.name,owner:cat.owner,phone:o.phone,from:o.from,to:o.to,place:freePlaces(o.from,o.to)[0],notes:o.notes||'',pkg:o.pk||'',
       price:catPrice(cat)>0?catPrice(cat):pk?'':(CFG.price||''),...(pk&&!(catPrice(cat)>0)?pkgBase(pk.nazwa,o.from,o.to):{}),extra:rc.barf?num(KH.barf)*(dn(o.to)-dn(o.from)):'',extraN:rc.barf?'BARF hotelu':'',paid:'',created:o.sent||new Date().toISOString(),reqKey:o.key};
     const sg=suggest(b);b.disc=sg.p||'';B.push(b);made.push(b)}
-  P.splice(i,1);lsSave();render();updReqN();
-  const link=waLink(o.phone,confirmText(made));
+  P.splice(i,1);lsSave();render();updReqN();showAccepted(made,o.phone)}
+function showAccepted(made,phone){const link=waLink(phone,confirmText(made)),sum=made.reduce((t,b)=>t+calc(b).total,0);
   $('zList').innerHTML=`<div class="req"><h3>Zaakceptowano ✓</h3><div>Dodałam do kalendarza: ${made.map(b=>'<b>'+esc(b.cat)+'</b> (miejsce '+b.place+')').join(', ')}.</div>
+   <div class="row2" style="align-items:end;margin-top:10px"><label style="margin:0">Uzgodniona kwota za cały pobyt${made.length>1?' (wszystkie koty)':''} (zł)<input type="number" id="zFixed" min="0" step="1" inputmode="decimal" placeholder="${Math.round(sum)}"></label><button type="button" id="zFixedBtn">Zmień kwotę</button></div>
    <pre style="white-space:pre-wrap;font:inherit;font-size:14px;background:var(--bg);border-radius:12px;padding:10px;margin:10px 0">${esc(confirmText(made))}</pre>
-   <div class="acts" style="justify-content:flex-start"><a class="wa" target="_blank" rel="noopener" href="${esc(link)}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;text-decoration:none;color:#08311a">📲 Wyślij potwierdzenie na WhatsApp</a><a href="${esc(smsLink(o.phone,confirmText(made)))}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;text-decoration:none;border:1.5px solid var(--acc);color:var(--acc)">✉️ Wyślij SMS-em</a><button type="button" id="zMore">Pozostałe zgłoszenia</button></div>
+   <div class="acts" style="justify-content:flex-start"><a class="wa" target="_blank" rel="noopener" href="${esc(link)}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;text-decoration:none;color:#08311a">📲 Wyślij potwierdzenie na WhatsApp</a><a href="${esc(smsLink(phone,confirmText(made)))}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;text-decoration:none;border:1.5px solid var(--acc);color:var(--acc)">✉️ Wyślij SMS-em</a><button type="button" id="zMore">Pozostałe zgłoszenia</button></div>
    <p class="hint">Cenę, rabat albo miejsce możesz jeszcze zmienić w rezerwacji, zanim wyślesz potwierdzenie.</p></div>`;
-  $('zMore').onclick=renderReqs}
+  $('zMore').onclick=renderReqs;
+  $('zFixedBtn').onclick=()=>{const v=num($('zFixed').value);if(!(v>0))return;const T=made.map(b=>calc(b).calcTot),S=T.reduce((a,x)=>a+x,0);let left=v;
+    made.forEach((b,j)=>{const sh=j===made.length-1?Math.round(left*100)/100:Math.round(S>0?v*T[j]/S:v/made.length);b.fixed=sh;left-=sh});lsSave();render();showAccepted(made,phone)}}
 function rejectReq(i){const o=P[i];P.splice(i,1);lsSave();updReqN();
   const t='Dzień dobry! Dziękuję za zgłoszenie '+o.cats.map(c=>c.name).join(', ')+' w terminie '+fmtW(dn(o.from))+' – '+fmtW(dn(o.to))+'. Niestety w tym terminie nie mam wolnych miejsc. Jeśli inny termin jest możliwy, chętnie pomogę. Pozdrawiam, '+hotel();
   $('zList').innerHTML=`<div class="req"><h3>Odrzucono</h3><p>Zgłoszenie usunięte z listy. Możesz wysłać klientowi informację:</p><div class="acts" style="justify-content:flex-start"><a target="_blank" rel="noopener" href="${esc(waLink(o.phone,t))}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;text-decoration:none;border:1.5px solid var(--line)">📲 Wyślij odpowiedź</a><button type="button" id="zMore">Pozostałe zgłoszenia</button></div></div>`;
