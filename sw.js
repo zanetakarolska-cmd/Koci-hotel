@@ -1,7 +1,7 @@
 /* Koci hotel: działa offline. Zmień VERSION po każdej aktualizacji plików. */
-const VERSION = 'koci-hotel-v17';
+const VERSION = 'koci-hotel-v18';
 const FILES = [
-  './', 'index.html', 'ankieta.html', 'pakiety.js', 'manifest.webmanifest',
+  './', 'index.html', 'ankieta.html', 'rezerwacja/index.html', 'pakiety.js', 'manifest.webmanifest',
   'fonts/fonts.css', 'fonts/fredoka-latin.woff2', 'fonts/fredoka-latin-ext.woff2',
   'fonts/nunito-latin.woff2', 'fonts/nunito-latin-ext.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   /* Strony: najpierw internet (max 3 s), żeby od razu była najnowsza wersja; bez internetu z pamięci. */
   if (req.mode === 'navigate') {
-    const page = new URL(req.url).pathname.endsWith('ankieta.html') ? 'ankieta.html' : 'index.html';
+    const path = new URL(req.url).pathname, page = path.includes('/rezerwacja/') ? 'rezerwacja/index.html' : path.endsWith('ankieta.html') ? 'ankieta.html' : 'index.html';
     e.respondWith(caches.open(VERSION).then(async cache => {
       const net = fetch(req, {cache: 'no-store'}).then(res => { if (res.ok) cache.put(page, res.clone()); return res; });
       const timeout = new Promise(r => setTimeout(r, 3000));

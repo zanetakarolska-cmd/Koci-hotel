@@ -5,3 +5,6 @@ Rezerwacje zapisują się tylko w pamięci urządzenia, nie w tym repozytorium.
 Kopię zapasową zrobisz w Ustawieniach → Kopia zapasowa.
 
 Przy każdej zmianie plików podbij `VERSION` w `sw.js`, żeby telefony pobrały nową wersję.
+
+Ankieta dla klientów: `rezerwacja/index.html` (adres …/Koci-hotel/rezerwacja/). `ankieta.html` tylko przekierowuje.
+Pakiety, ceny, okresy świąteczne i numer WhatsApp: `pakiety.js`.

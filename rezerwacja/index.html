@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rezerwacja pobytu kota – Hotel dla kotów KocieWakacje.pl</title>
+<meta property="og:title" content="Rezerwacja pobytu kota – Hotel dla kotów KocieWakacje.pl">
+<meta property="og:description" content="Wypełnij formularz i wyślij zgłoszenie przez WhatsApp. Potwierdzę termin i kwotę.">
+<meta property="og:image" content="https://zanetakarolska-cmd.github.io/Koci-hotel/icons/icon-512.png">
+<meta property="og:url" content="https://zanetakarolska-cmd.github.io/Koci-hotel/rezerwacja/">
+<meta property="og:type" content="website">
+<meta name="description" content="Formularz zgłoszenia pobytu kota w hotelu. Wypełnij i wyślij przez WhatsApp.">
+<meta name="theme-color" content="#f4a259">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: ciepły, przyjazny, spokojny; narzędzie do codziennej pracy
+   IDEA: tablica pokoi w recepcji: rzędy miejsc, dni jako kolumny, pobyty jak karteczki
+   PICTURE: sama oś czasu z kolorowymi paskami pobytów, zaraz pod tytułem
+   COLOUR and TYPE: morela jako pasmo nagłówka, głęboka śliwka jako akcent, biel; Fredoka + Nunito
+   LAYOUT: nagłówek z dzisiejszym podsumowaniem, oś czasu, lista pobytów; na telefonie wszystko w jednej kolumnie */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf4,#1b1513);--card:light-dark(#ffffff,#271f1c);--ink:light-dark(#2a1e17,#f5ebe3);--mute:light-dark(#7a6a5f,#b9a89c);
+--line:light-dark(#efe2d5,#3a2f2a);--band:light-dark(#f4a259,#5b3415);--bandink:light-dark(#2a1e17,#ffe9d4);
+--acc:light-dark(#6b2d5c,#e39bd0);--accink:light-dark(#fff,#2a1020);--weekend:light-dark(#fbf1e6,#221b18);--today:light-dark(#fde3c8,#4a2c17);--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#2e7d4f,#7fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.5vw,42px)}h2{font-size:22px}
+header{background:var(--band);color:var(--bandink);padding:calc(22px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 18px max(4vw,16px,env(safe-area-inset-left))}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;font-weight:600}
+.stats b{font-family:Fredoka;font-size:24px;font-weight:600;margin-right:4px}
+main{max-width:1240px;margin:auto;padding:18px max(4vw,16px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
+.backup{margin-top:20px;padding-top:14px;border-top:1.5px solid var(--line)}.backup p{margin:4px 0 10px;font-size:14px;color:var(--mute)}.backup .acts{justify-content:flex-start;margin-top:8px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:700}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button.danger{color:var(--bad);border-color:currentColor}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.bar:focus-visible,.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.nav .lbl{font-family:Fredoka;font-size:20px;margin-right:auto}
+.board{background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.grid{display:grid;position:relative}
+.hd{font-size:13px;text-align:center;padding:6px 0;border-bottom:1.5px solid var(--line);color:var(--mute);line-height:1.2}
+.hd b{display:block;font-size:16px;color:var(--ink)}
+.hd.we{background:var(--weekend)}.hd.td{background:var(--today);color:var(--ink);font-weight:700}
+.pl{position:sticky;left:0;z-index:3;background:var(--card);border-right:1.5px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.cell{border-bottom:1px solid var(--line);border-right:1px solid var(--line);cursor:pointer;height:54px;background:none;border-radius:0;padding:0;min-height:0;border-top:0;border-left:0}
+.cell.we{background:var(--weekend)}.cell.td{background:var(--today)}
+.cell:hover{background:light-dark(#fff0e0,#33261f)}
+.bar{position:absolute;height:42px;border-radius:10px;padding:3px 9px;font-size:14px;line-height:1.2;overflow:hidden;cursor:pointer;z-index:2;color:#2a1e17;box-shadow:0 1px 0 rgba(0,0,0,.12);border:1.5px solid rgba(0,0,0,.12);text-align:left;font-weight:400;min-height:0}
+.bar b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.bar span{white-space:nowrap;opacity:.75;font-size:13px}
+.hint{color:var(--mute);font-size:14px;margin:8px 2px 0}
+.list{margin-top:34px}
+.lhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.lhead input{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);width:min(320px,100%)}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer;text-align:left;width:100%;font-weight:400}
+.dot{width:14px;height:44px;border-radius:7px}
+.item .who b{font-size:17px}.item .who div{color:var(--mute);font-size:14px}
+.item .when{text-align:right;font-weight:700;white-space:nowrap}.item .when div{font-weight:400;color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{padding:26px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:14px}
+dialog{border:0;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(30,15,10,.45)}
+form{padding:22px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-weight:700;font-size:14px;margin-top:12px}
+label input,label select,label textarea{display:block;width:100%;margin-top:4px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-weight:400}
+textarea{min-height:76px;resize:vertical}
+.msg{margin-top:12px;padding:10px 12px;border-radius:12px;font-weight:600;font-size:15px}
+.msg.bad{background:light-dark(#fde8e6,#3d1b18);color:var(--bad)}.msg.ok{background:light-dark(#e5f5ea,#17301f);color:var(--ok)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;justify-content:flex-end}.acts .danger{margin-right:auto}
+.banner{background:light-dark(#fff3d6,#3b2d10);border:1.5px solid light-dark(#f0d28a,#6b5420);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+.sample{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.row{grid-template-columns:1fr}.item{grid-template-columns:auto minmax(0,1fr)}.item .when{grid-column:2;text-align:left}.nav .lbl{width:100%}}
+@media(prefers-reduced-motion:no-preference){.bar{transition:transform .15s}.bar:hover{transform:translateY(-1px)}}
+/* ---- v2: nawigacja, widoki, ceny, koty, statystyki ---- */
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1.5px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabbar button{border:0;background:none;border-radius:12px;min-height:56px;padding:4px 2px;font-size:13px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}
+.tabbar button span{font-size:22px;line-height:1}
+.tabbar button[aria-current=page]{color:var(--acc);background:light-dark(#f7ecf4,#3a2233)}
+.view[hidden]{display:none}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;min-height:40px;padding:0 12px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.money{font-variant-numeric:tabular-nums}
+.pay{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.pay.ok{background:light-dark(#e5f5ea,#17301f);color:var(--ok)}.pay.part{background:light-dark(#fff3d6,#3b2d10);color:light-dark(#8a5a00,#f0d28a)}.pay.no{background:light-dark(#fde8e6,#3d1b18);color:var(--bad)}
+/* miesiąc */
+.mhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}.mhead .lbl{font-family:Fredoka;font-size:22px;margin-right:auto;text-transform:capitalize}
+.msum{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;font-weight:600;color:var(--mute)}.msum b{color:var(--ink);font-family:Fredoka;font-size:20px;margin-right:3px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mgrid .wd{text-align:center;font-size:13px;color:var(--mute);font-weight:700;padding:2px 0}
+.day{min-height:70px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:5px 6px;text-align:left;display:flex;flex-direction:column;gap:1px;font-weight:400;cursor:pointer;color:var(--ink)}
+.day .n{font-weight:700;font-size:15px}.day .o{font-size:13px;font-weight:700;margin-top:auto}.day .ad{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.day.out{opacity:.35}.day.td{outline:2.5px solid var(--acc);outline-offset:-1px}.day.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.day.full .o{color:var(--bad)}
+.dayinfo{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.dayinfo h3{font-family:Fredoka;font-size:20px;font-weight:600;margin:0 0 8px}
+.dayinfo ul{margin:4px 0 10px;padding-left:20px}.dayinfo li{margin:2px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px;align-items:center}.legend i{display:inline-block;width:16px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line)}
+/* formularz */
+.calc{margin-top:12px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px}
+.calc div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.calc .tot{font-weight:700;font-size:17px;border-top:1.5px solid var(--line);margin-top:4px;padding-top:6px}
+.calc .why{font-size:13px;color:var(--mute);display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.catinfo{margin-top:8px;font-size:14px;background:light-dark(#f7ecf4,#3a2233);border-radius:12px;padding:8px 12px}
+.catinfo:empty{display:none}
+fieldset{border:1.5px solid var(--line);border-radius:14px;margin:14px 0 0;padding:4px 14px 12px}legend{font-weight:700;padding:0 6px}
+/* koty */
+.cats .item{grid-template-columns:auto minmax(0,1fr) auto}
+.hist{margin:8px 0 0;padding:0;list-style:none}.hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.yr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.yr span{background:var(--bg);border:1.5px solid var(--line);border-radius:99px;padding:2px 10px;font-size:14px;font-weight:600}
+/* statystyki */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 6px}
+.kpi{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.kpi small{display:block;color:var(--mute);font-weight:700;font-size:13px}.kpi b{display:block;font-family:Fredoka;font-weight:600;font-size:26px;line-height:1.2}.kpi span{font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px}
+.card h3{font-family:Fredoka;font-weight:600;font-size:19px;margin:0 0 2px}.card p.sub{margin:0 0 10px;color:var(--mute);font-size:14px}
+.chart{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1.5px solid var(--line);padding-top:22px;position:relative}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;border:0;background:none;padding:0;min-height:0;border-radius:0;font-weight:400;cursor:pointer}
+.chart .c i{display:block;width:min(70%,34px);background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
+.chart .c.dim i{opacity:.35}
+.chart .c em{position:absolute;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;color:var(--ink);padding-bottom:3px;right:auto}
+.chart .c:last-child em,.chart .c:nth-last-child(2) em{right:0}.chart .c:first-child em{left:0}
+[hidden]{display:none!important}
+main a{color:var(--acc)}
+@media(max-width:600px){.mhead .lbl,.nav .lbl{flex:1 1 100%}}
+.chart .c:hover i,.chart .c.on i{background:light-dark(#4d1f42,#f2c2e5)}
+.xl{display:flex;gap:2px}.xl span{flex:1;text-align:center;font-size:12px;color:var(--mute);padding-top:4px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl td,.tbl th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}.tbl th{font-size:13px;color:var(--mute)}.tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+.meter{height:8px;background:var(--line);border-radius:99px;overflow:hidden;min-width:60px}.meter i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.tip{font-size:14px;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#fff3d6,#3b2d10)}
+.tip:empty{display:none}
+details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--acc)}
+@media(max-width:600px){.day{min-height:62px;padding:4px}.day .ad{display:none}.kpi b{font-size:22px}}
+.chart .c em{display:none}.chart .c.max em,.chart .c.on em{display:block}.chart:has(.c.on) .c.max:not(.on) em{display:none}
+.pill{display:block;font-size:11px;line-height:1.25;border-radius:5px;padding:0 4px;color:#2a1e17;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.day.h1{background:light-dark(#fff4e8,#2e221c)}.day.h2{background:light-dark(#fde0c2,#4a2f1c)}.day.h3{background:light-dark(#f9c08c,#6a3c1d)}.day.full{background:light-dark(#f4a259,#8a4a1c)}
+@media(max-width:600px){.pill{font-size:10px;padding:0 2px}}
+</style>
+<style>
+body{padding-bottom:40px}
+main{max-width:640px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:6px 18px 18px;margin-top:16px}
+.box h2{margin-top:14px}
+.catbox{border-top:1.5px dashed var(--line);margin-top:16px;padding-top:4px}
+.catbox:first-child{border-top:0;margin-top:0}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15px;margin-top:14px}
+.chk input{width:24px;height:24px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--acc)}
+.radio{display:flex;gap:16px;margin-top:6px;font-weight:400}.radio label{display:flex;gap:6px;align-items:center;margin:0;font-weight:600}.radio input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--acc)}
+.pk{display:block;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:400;cursor:pointer}
+.pk input{width:20px;height:20px;min-height:0;margin:0 8px 0 0;display:inline;vertical-align:-4px;accent-color:var(--acc)}
+.pk b{font-weight:700}.pk span{display:block;color:var(--mute);font-size:14px;margin-left:28px}
+button.send{width:100%;min-height:54px;font-size:18px;margin-top:18px;background:#25d366;border-color:#25d366;color:#08311a}
+.warn{background:light-dark(#fff3d6,#3b2d10);border:1.5px solid light-dark(#f0d28a,#6b5420);border-radius:14px;padding:12px 14px;margin-top:16px;font-weight:600}
+.done{text-align:center;padding:30px 10px}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>Rezerwacja pobytu kota</h1>
+<div class="stats" style="font-weight:600">Hotel dla kotów KocieWakacje.pl · Wypełnij formularz i wyślij go przez WhatsApp. Potwierdzę rezerwację w wiadomości zwrotnej.</div></div></div></header>
+<main>
+<form id="f" novalidate>
+  <div class="box">
+    <h2>Termin</h2>
+    <div class="row">
+      <label>Przyjazd *<input type="date" id="from" required></label>
+      <label>Wyjazd *<input type="date" id="to" required></label>
+    </div>
+    <div id="nights" class="sample" style="margin-top:6px"></div>
+    <div id="pkWrap" hidden><label style="margin-bottom:0">Pakiet *</label><div id="pkList"></div></div>
+    <div id="quote" class="msg ok" hidden></div>
+    <p class="sample">Przyjęcia i odbiory: 15:00–20:00. Doba hotelowa to 24 h od przyjęcia kota.</p>
+  </div>
+
+  <div class="box">
+    <h2>Opiekun</h2>
+    <label>Imię i nazwisko *<input id="owner" required autocomplete="name"></label>
+    <div class="row">
+      <label>Telefon (WhatsApp) *<input id="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+      <label>E-mail<input id="email" type="email" autocomplete="email"></label>
+    </div>
+    <div class="row">
+      <label>Kontakt awaryjny: imię *<input id="emName" required></label>
+      <label>Kontakt awaryjny: telefon *<input id="emPhone" type="tel" required inputmode="tel"></label>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Kot</h2>
+    <div id="cats"></div>
+    <button type="button" id="addCat" style="margin-top:14px">+ Dodaj kolejnego kota</button>
+  </div>
+
+  <div class="box">
+    <label>Uwagi, pytania<textarea id="notes"></textarea></label>
+    <div class="warn">🐾 <b>Przed przyjazdem kot musi:</b>
+      <ul style="margin:6px 0 0;padding-left:20px;font-weight:400">
+        <li>mieć skrócone pazurki,</li>
+        <li>zostać zabezpieczony przed pchłami i innymi ektopasożytami (ok. tydzień przed przyjazdem),</li>
+        <li>mieć książeczkę zdrowia z numerem chip,</li>
+        <li>mieć aktualne szczepienia (ważne 2 lata, wykonane najpóźniej 21 dni przed pobytem),</li>
+        <li>mieć badanie kału na pasożyty i giardię oraz test FeLV/FIV,</li>
+        <li>być zdrowy.</li>
+      </ul></div>
+    <label class="chk"><input type="checkbox" id="ok1"> Potwierdzam, że kot zostanie zabezpieczony przed pchłami i ektopasożytami i spełnia powyższe wymagania. *</label>
+    <label class="chk"><input type="checkbox" id="ok3"> Zapoznałem/am się i akceptuję regulamin hotelu udostępniony na stronie <a href="https://www.kociewakacje.pl" target="_blank" rel="noopener">www.kociewakacje.pl</a>. *</label>
+    <label class="chk"><input type="checkbox" id="ok2"> Zgadzam się na przetwarzanie podanych danych w celu rezerwacji i opieki nad kotem. *</label>
+    <div id="msg"></div>
+    <button type="submit" class="pri send">Wyślij zgłoszenie przez WhatsApp</button>
+    <p class="hint">Otworzy się WhatsApp z gotową wiadomością. Wystarczy nacisnąć „Wyślij”. Rezerwacja jest ważna dopiero po moim potwierdzeniu.</p>
+  </div>
+</form>
+<div id="done" class="box done" hidden><h2>Dziękuję! 🐈</h2><p>Jeśli WhatsApp się nie otworzył, <a id="again" href="#">stuknij tutaj</a>.<br>Odpowiem z potwierdzeniem terminu i kwotą do zapłaty.</p></div>
+</main>
+<script src="pakiety.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5,dn=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/DAY};
+const MON=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'],WD=['nd','pn','wt','śr','cz','pt','sb'];
+const fmt=s=>{const d=new Date(dn(s)*DAY);return WD[d.getUTCDay()]+', '+d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()};
+const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce':k+' nocy';
+const KH=window.KH||{pakiety:[],whatsapp:''};
+const t=new Date(),today=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())).toISOString().slice(0,10);
+$('from').min=today;$('to').min=today;
+const PK=KH.pakiety||[];const selPk=()=>{const r=document.querySelector('input[name=pk]:checked');return r?PK[+r.value]:null};
+if(PK.length){$('pkWrap').hidden=false;$('pkList').innerHTML=PK.map((p,i)=>`<label class="pk"><input type="radio" name="pk" value="${i}"><b>${esc(p.nazwa)}</b><span>${KH.weekendJakSwieta?`${p.tydzien} zł dni powszednie (pn–czw) · ${p.swieta} zł weekendy (pt–nd), święta, ferie, wakacje`:`${p.tydzien} zł dni powszednie · ${p.weekend} zł weekend (pt–nd) · ${p.swieta} zł święta, wakacje, ferie`} · ${p.dlugi} zł/doba przy pobycie ${p.dlugiOd||7}+ dób</span>${p.opis?'<span>'+esc(p.opis)+'</span>':''}</label>`).join('')}
+let n=0;
+function addCat(){n++;const d=document.createElement('div');d.className='catbox';d.innerHTML=`
+  ${n>1?'<h3 style="font-family:Fredoka;font-weight:600;margin:10px 0 0">Kot '+n+' <button type="button" class="rm" style="min-height:32px;padding:0 10px;float:right">Usuń</button></h3>':''}
+  <div class="row"><label>Imię kota *<input class="c_name" required></label><label>Wiek (lata) *<input class="c_age" required inputmode="decimal"></label></div>
+  <label>Numer chip<input class="c_chip" inputmode="numeric"></label>
+  <label style="margin-bottom:0">Kastracja / sterylizacja *</label><div class="radio"><label><input type="radio" name="castr${n}" value="tak"> tak</label><label><input type="radio" name="castr${n}" value="nie"> nie</label></div>
+  <label>Data ostatniego szczepienia *<input class="c_vacc" type="date" required></label>
+  <label style="margin-bottom:0">Czy kot ma aktualne badanie FeLV/FIV? *</label><div class="radio"><label><input type="radio" name="felv${n}" value="tak"> tak</label><label><input type="radio" name="felv${n}" value="nie"> nie</label></div>
+  <label style="margin-bottom:0">Czy kot ma aktualne badanie na pasożyty (giardia)? *</label><div class="radio"><label><input type="radio" name="giar${n}" value="tak"> tak</label><label><input type="radio" name="giar${n}" value="nie"> nie</label></div>
+  <label>Karma (jaka, ile razy dziennie)<input class="c_food"></label>
+  ${KH.hodowla?`<label class="chk" style="font-weight:600"><input type="checkbox" class="c_hod"> Kot pochodzi z hodowli ${esc(KH.hodowla.nazwa)}</label>`:''}
+  ${KH.barf?`<label class="chk" style="font-weight:600"><input type="checkbox" class="c_barf"> BARF hotelu (+${KH.barf} zł za dobę). Własny BARF bez dopłaty.</label>`:''}
+  <label>Leki (jakie, jak podawać)<input class="c_meds" placeholder="brak"></label>`;
+  $('cats').appendChild(d);const rm=d.querySelector('.rm');if(rm)rm.onclick=()=>{d.remove();upd()}}
+addCat();$('addCat').onclick=()=>{addCat();upd()};
+function upd(){const a=$('from').value,b=$('to').value;if(a)$('to').min=a;$('nights').textContent=a&&b&&dn(b)>dn(a)?nights(dn(b)-dn(a)):'';
+  const p=selPk(),q=p&&KH.wycena&&KH.wycena(p.nazwa,a,b),hod=document.querySelectorAll('.c_hod:checked').length,cats=Math.max(1,document.querySelectorAll('.catbox').length)-hod,barf=[...document.querySelectorAll('.catbox')].filter(d=>d.querySelector('.c_barf:checked')&&!d.querySelector('.c_hod:checked')).length;
+  if(q&&cats>0){const tot=q.suma*cats+(barf?barf*KH.barf*q.noce:0);$('quote').hidden=false;$('quote').innerHTML='Szacunkowy koszt: <b>'+tot+' zł</b>'+(cats>1?' za '+cats+' koty':'')+(hod?' (bez kotów z hodowli '+esc(KH.hodowla.nazwa)+')':'')+'<br><span style="font-weight:400;font-size:14px">'+q.opis.map(([i,r,c])=>c?i+'× '+r+' '+c+' zł':r).join(', ')+(barf?', BARF hotelu':'')+'. Ostateczną kwotę podam w potwierdzeniu.</span>'}else $('quote').hidden=true}
+document.addEventListener('change',e=>{if(e.target.matches('input[name=pk],.c_barf,.c_hod'))upd()});
+$('from').onchange=upd;$('to').onchange=upd;
+const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+let link='';
+$('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('msg').innerHTML='<div class="msg bad">'+t+'</div>';return null};
+  const v=id=>$(id).value.trim(),from=v('from'),to=v('to');
+  if(!from||!to)return bad('Wybierz datę przyjazdu i wyjazdu.');
+  if(dn(to)<=dn(from))return bad('Data wyjazdu musi być późniejsza niż przyjazdu.');
+  let pk='';if(PK.length){const r=document.querySelector('input[name=pk]:checked');if(!r)return bad('Wybierz pakiet.');pk=PK[+r.value].nazwa}
+  if(!v('owner')||!v('phone'))return bad('Podaj imię, nazwisko i telefon.');
+  if(!v('emName')||!v('emPhone'))return bad('Podaj kontakt awaryjny.');
+  const cats=[];for(const d of document.querySelectorAll('.catbox')){const q=c=>d.querySelector(c).value.trim(),cs=d.querySelector('input[type=radio]:checked');
+    const c={name:q('.c_name'),age:q('.c_age'),chip:q('.c_chip'),castr:cs?cs.value:'',vacc:q('.c_vacc'),food:q('.c_food'),meds:q('.c_meds'),felv:(d.querySelector('input[name^=felv]:checked')||{}).value||'',giardia:(d.querySelector('input[name^=giar]:checked')||{}).value||'',barf:!!(d.querySelector('.c_barf')||{}).checked,hodowla:!!(d.querySelector('.c_hod')||{}).checked};
+    if(c.vacc){const[y,m,dd]=c.vacc.split('-').map(Number);c.vaccTo=new Date(Date.UTC(y+2,m-1,dd)).toISOString().slice(0,10)}
+    if(!c.name||!c.age)return bad('Podaj imię i wiek każdego kota.');if(!c.castr)return bad('Zaznacz, czy kot '+esc(c.name)+' jest wykastrowany.');if(!c.felv)return bad('Zaznacz, czy kot '+esc(c.name)+' ma aktualne badanie FeLV/FIV.');if(!c.giardia)return bad('Zaznacz, czy kot '+esc(c.name)+' ma aktualne badanie na pasożyty (giardia).');if(!c.vacc)return bad('Podaj datę ostatniego szczepienia kota '+esc(c.name)+'.');
+    if(dn(c.vacc)>dn(from)-21)return bad('Szczepienie kota '+esc(c.name)+' musi być wykonane najpóźniej 21 dni przed przyjazdem.');if(dn(c.vaccTo)<dn(to))return bad('Szczepienie kota '+esc(c.name)+' straci ważność przed końcem pobytu. Prosimy o doszczepienie.');cats.push(c)}
+  if(!$('ok1').checked)return bad('Potwierdź zabezpieczenie kota przed pchłami i ektopasożytami.');
+  if(!$('ok3').checked)return bad('Potwierdź, że znasz i akceptujesz regulamin hotelu.');if(!$('ok2').checked)return bad('Zaznacz zgodę na przetwarzanie danych.');
+  const o={v:1,from,to,pk,owner:v('owner'),phone:v('phone'),email:v('email'),emName:v('emName'),emPhone:v('emPhone'),notes:v('notes'),cats,sent:new Date().toISOString()};
+  const L=['🐈 *Zgłoszenie pobytu – '+(KH.hotel||'hotel dla kotów')+'*','','*Termin:* '+fmt(from)+' → '+fmt(to)+' ('+nights(dn(to)-dn(from))+')'];
+  if(pk)L.push('*Pakiet:* '+pk);{const q=pk&&KH.wycena&&KH.wycena(pk,from,to);if(q){const R=cats.filter(c=>!c.hodowla);if(R.length)L.push('Szacunkowo: '+(q.suma*R.length+R.filter(c=>c.barf).length*KH.barf*q.noce)+' zł'+(R.length<cats.length?' (bez kotów z hodowli)':''))}}
+  L.push('','*Opiekun:* '+o.owner,'Tel: '+o.phone+(o.email?', '+o.email:''),'Kontakt awaryjny: '+o.emName+', '+o.emPhone);
+  cats.forEach(c=>{L.push('','*Kot: '+c.name+'*','Wiek: '+c.age+' · Kastracja: '+c.castr+(c.chip?' · Chip: '+c.chip:''),'Szczepienie: '+c.vacc,'Badanie FeLV/FIV: '+c.felv+' · Pasożyty (giardia): '+c.giardia);if(c.food)L.push('Karma: '+c.food);if(c.barf)L.push('BARF hotelu: tak');if(c.hodowla)L.push('Z hodowli '+KH.hodowla.nazwa);if(c.meds)L.push('Leki: '+c.meds)});
+  if(o.notes)L.push('','Uwagi: '+o.notes);
+  L.push('','✅ Kot zostanie zabezpieczony przed pchłami i ektopasożytami i będzie miał skrócone pazurki.','✅ Akceptuję regulamin hotelu.','','(kod dla aplikacji, nie zmieniaj)','KH1:'+enc(o));
+  link='https://wa.me/'+KH.whatsapp+'?text='+encodeURIComponent(L.join('\n'));
+  $('msg').innerHTML='';location.href=link;setTimeout(()=>{$('f').hidden=true;$('done').hidden=false;window.scrollTo(0,0)},600)});
+$('again').onclick=e=>{e.preventDefault();if(link)location.href=link};
+}
+</script>
+</body>
+</html>

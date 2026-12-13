@@ -347,7 +347,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 17</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 18</p>
 </form></dialog>
 <script src="pakiety.js"></script>
 <script>
@@ -791,7 +791,7 @@ $('q').addEventListener('input',renderList);
 document.querySelectorAll('#ltabs button').forEach(t=>t.onclick=()=>{filter=t.dataset.f;document.querySelectorAll('#ltabs button').forEach(x=>x.setAttribute('aria-pressed',x===t));renderList()});
 
 /* ---------- WhatsApp: potwierdzenia ---------- */
-const FORM_URL=new URL('ankieta.html',location.href).href;
+const FORM_URL=new URL('rezerwacja/',location.href).href;
 $('formLink').href=FORM_URL;$('formLink').textContent=FORM_URL;
 $('shareForm').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Zgłoszenie pobytu kota',text:'Formularz zgłoszenia pobytu kota w hotelu:',url:FORM_URL});else{await navigator.clipboard.writeText(FORM_URL);$('shareForm').textContent='Skopiowano ✓'}}catch(e){}};
 const waNum=t=>{let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===9)d='48'+d;return d};
