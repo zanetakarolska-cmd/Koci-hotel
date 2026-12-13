@@ -15,6 +15,7 @@ window.KH = {
   weekendJakSwieta: false, // true = weekend (pt–nd) w krótkich pobytach po stawce świątecznej
   /* krótki pobyt kosztuje zawsze trochę mniej niż 7 dób: każda doba krócej = co najmniej o tyle zł taniej */
   taniejZaDobe: 10,
+  hodowla: { nazwa: 'SmigiBri', cena: 70 }, // koty z mojej hodowli: stała cena za dobę, bez względu na długość i terminy
   barf: 25, // BARF hotelu, zł za dobę
   /* Okresy liczone po cenie "święta / wakacje / ferie" (od – do, włącznie). Dni ustawowo wolne doliczają się same. */
   okresy: [
