@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Koci hotel – rezerwacje</title>
+<title>KocieWakacje.pl – rezerwacje</title>
 <meta name="description" content="Kalendarz rezerwacji hotelu dla kotów. Działa bez internetu.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f4a259" media="(prefers-color-scheme: light)">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Koci hotel">
+<meta name="apple-mobile-web-app-title" content="KocieWakacje.pl">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -153,7 +153,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
 </head>
 <body>
 <header><div class="top">
-  <div><h1>Kocie Wakacje</h1>
+  <div><h1>KocieWakacje.pl</h1>
   <div class="stats" id="stats">Ładowanie…</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="addBtn">+ Nowa rezerwacja</button><button id="reqBtn">📥 Zgłoszenia<span id="reqN"></span></button><button id="setBtn">Ustawienia</button></div>
 </div></header>
@@ -316,7 +316,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <label>Cena za noc (zł)<input type="number" id="s_price" min="0" step="1" inputmode="decimal"></label>
   </div>
   <label id="s_hodW">Cena za dobę dla kotów z hodowli <span id="s_hodN"></span> (zł)<input type="number" id="s_hodCena" min="0" step="1" inputmode="decimal"></label>
-  <label>Nazwa hotelu (w potwierdzeniach)<input id="s_hotel" autocomplete="off" placeholder="Kocie Wakacje"></label>
+  <label>Nazwa hotelu (w potwierdzeniach)<input id="s_hotel" autocomplete="off" placeholder="Hotel dla kotów KocieWakacje.pl"></label>
   <fieldset><legend>Rabaty proponowane automatycznie</legend>
     <p class="sample" style="margin:4px 0 0">Wpisz 0, żeby wyłączyć. Gdy pasuje kilka, proponuję największy. W rezerwacji zawsze możesz go zmienić.</p>
     <div class="row">
@@ -347,7 +347,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 13</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 14</p>
 </form></dialog>
 <script src="pakiety.js"></script>
 <script>
@@ -798,7 +798,7 @@ const waNum=t=>{let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.
 const fmtW=n=>{const[y,m,d,w]=ymd(n);return WD[w]+', '+d+' '+MON[m]+' '+y};
 const hotel=()=>CFG.hotel||KH.hotel||'Hotel dla kotów';
 function confirmText(L){L=[...L].sort((a,b)=>a.cat.localeCompare(b.cat,'pl'));const b0=L[0],a=dn(b0.from),z=dn(b0.to),same=L.every(b=>b.from===b0.from&&b.to===b0.to);
-  const T=['Dzień dobry! 🐈','Potwierdzam rezerwację w '+hotel()+'.',''];
+  const T=['Dzień dobry! 🐈','Potwierdzam rezerwację – '+hotel()+'.',''];
   if(same){T.push((L.length>1?'Koty: ':'Kot: ')+L.map(b=>b.cat).join(', '),'Przyjazd: '+fmtW(a),'Wyjazd: '+fmtW(z)+' ('+nights(z-a)+')')}
   else L.forEach(b=>T.push(b.cat+': '+fmtW(dn(b.from))+' – '+fmtW(dn(b.to))+' ('+nights(dn(b.to)-dn(b.from))+')'));
   const pk=[...new Set(L.map(b=>b.pkg).filter(Boolean))];if(pk.length)T.push('Pakiet: '+pk.join(', '));

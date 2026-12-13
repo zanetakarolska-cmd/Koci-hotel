@@ -2,7 +2,7 @@
    Zmieniaj tylko wartości. Ceny w zł za dobę.
    tydzien = dni powszednie, weekend = pt–nd, swieta = święta / wakacje / ferie, dlugi = pobyt od 'dlugiOd' dób (cała doba po tej cenie). */
 window.KH = {
-  hotel: 'Kocie Wakacje',
+  hotel: 'Hotel dla kotów KocieWakacje.pl',
   whatsapp: '48532361800',
   pakiety: [
     { nazwa: 'Spokojny pobyt', tydzien: 75, weekend: 85, swieta: 110, dlugi: 70, dlugiOd: 7,
