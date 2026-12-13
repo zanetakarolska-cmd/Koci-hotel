@@ -203,6 +203,7 @@ button.send{width:100%;min-height:54px;font-size:18px;margin-top:18px;background
 
   <div class="box">
     <label>Uwagi, pytania<textarea id="notes"></textarea></label>
+    <div id="quote2" class="msg ok" hidden style="margin-top:4px"></div>
     <div class="warn">🐾 <b>Przed przyjazdem kot musi:</b>
       <ul style="margin:6px 0 0;padding-left:20px;font-weight:400">
         <li>mieć skrócone pazurki,</li>
@@ -251,13 +252,20 @@ function addCat(){n++;const d=document.createElement('div');d.className='catbox'
   <label>Leki (jakie, jak podawać)<input class="c_meds" placeholder="brak"></label>`;
   $('cats').appendChild(d);const rm=d.querySelector('.rm');if(rm)rm.onclick=()=>{d.remove();upd()}}
 addCat();$('addCat').onclick=()=>{addCat();upd()};
+function estimate(){const a=$('from').value,b=$('to').value,n=a&&b&&dn(b)>dn(a)?dn(b)-dn(a):0;if(!n)return null;
+  const hod=isHod(),p=selPk(),q=!hod&&p&&KH.wycena?KH.wycena(p.nazwa,a,b):null;if(!hod&&!q)return null;
+  const R=num=>Math.round(num*100)/100,zl=x=>R(x).toLocaleString('pl-PL',{maximumFractionDigits:2})+' zł',rk=+KH.rabatKolejnyKot||0;
+  const boxes=[...document.querySelectorAll('.catbox')];let tot=0;const L=[];
+  boxes.forEach((d,i)=>{const nm=(d.querySelector('.c_name').value.trim())||('Kot '+(i+1));let base=hod?KH.hodowla.cena*n:q.suma,t=nm+': '+(hod?n+' × '+KH.hodowla.cena+' zł':(q.opis.map(([k,r2,c])=>c?k+'× '+c+' zł':r2).join(' + ')))+' = '+zl(base);
+    if(i>0&&rk&&!hod){const disc=R(base*rk/100);base-=disc;t+=' − rabat '+rk+'% za kolejnego kota = '+zl(base)}
+    if(d.querySelector('.c_barf:checked')){base+=KH.barf*n;t+=' + BARF '+zl(KH.barf*n)}
+    tot+=base;L.push(t)});
+  return{tot:R(tot),lines:L,zl}}
 function upd(){const a=$('from').value,b=$('to').value;if(a)$('to').min=a;$('nights').textContent=a&&b&&dn(b)>dn(a)?nights(dn(b)-dn(a)):'';
-  const hod=isHod(),n=a&&b&&dn(b)>dn(a)?dn(b)-dn(a):0,cats=Math.max(1,document.querySelectorAll('.catbox').length),barf=document.querySelectorAll('.c_barf:checked').length;
-  $('pkReq').hidden=hod;
-  let tot=0,det='';
-  if(n&&hod){tot=cats*KH.hodowla.cena*n;det=nights(n)+' × '+KH.hodowla.cena+' zł (kot z hodowli '+esc(KH.hodowla.nazwa)+')'}
-  else{const p=selPk(),q=p&&n&&KH.wycena&&KH.wycena(p.nazwa,a,b);if(q){tot=q.suma*cats;det=q.opis.map(([i,r,c])=>c?i+'× '+r+' '+c+' zł':r).join(', ')}}
-  if(tot){tot+=barf*KH.barf*n;$('quote').hidden=false;$('quote').innerHTML='Szacunkowy koszt: <b>'+tot+' zł</b>'+(cats>1?' za '+cats+' koty':'')+'<br><span style="font-weight:400;font-size:14px">'+det+(barf?', BARF hotelu':'')+'. Ostateczną kwotę podam w potwierdzeniu.</span>'}else $('quote').hidden=true}
+  $('pkReq').hidden=isHod();const e=estimate();
+  const html=e?'<b>Szacunkowy koszt: '+e.zl(e.tot)+'</b><br><span style="font-weight:400;font-size:14px">'+e.lines.map(esc).join('<br>')+'<br>Ostateczną kwotę podam w potwierdzeniu.</span>':'';
+  ['quote','quote2'].forEach(id=>{$(id).hidden=!e;$(id).innerHTML=html})}
+document.addEventListener('input',e=>{if(e.target.matches('.c_name'))upd()});
 document.addEventListener('change',e=>{if(e.target.matches('input[name=pk],input[name=hod],.c_barf'))upd()});
 $('from').onchange=upd;$('to').onchange=upd;
 const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -282,7 +290,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('msg').i
   const L=['🐈 *ZGŁOSZENIE POBYTU*',(KH.hotel||'Hotel dla kotów'),'','*Przyjazd:* '+wdn(from)+' '+pl(from),'*Wyjazd:* '+wdn(to)+' '+pl(to)+' ('+n+(n===1?' doba':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?' doby':' dób')+')'];
   if(KH.hodowla)L.push('*Z hodowli '+KH.hodowla.nazwa+':* '+(isHod()?'tak':'nie'));
   if(pk)L.push('*Pakiet:* '+pk);
-  {const q=pk&&KH.wycena&&KH.wycena(pk,from,to),bf=cats.filter(c=>c.barf).length*KH.barf*n;const est=isHod()?cats.length*KH.hodowla.cena*n+bf:q?q.suma*cats.length+bf:0;if(est)L.push('*Szacunkowo:* '+est+' zł')}
+  {const e=estimate();if(e)L.push('*Szacunkowo:* '+e.zl(e.tot))}
   L.push('','*Opiekun:* '+o.owner,'*Telefon:* '+o.phone);if(o.email)L.push('*E-mail:* '+o.email);L.push('*Kontakt awaryjny:* '+o.emName+', '+o.emPhone);
   cats.forEach((c,i)=>{L.push('','*Kot'+(cats.length>1?' '+(i+1):'')+':* '+c.name,'Wiek: '+c.age,'Kastracja: '+c.castr);if(c.chip)L.push('Chip: '+c.chip);
     L.push('Szczepienie: '+pl(c.vacc),'FeLV/FIV: '+c.felv,'Giardia: '+c.giardia);if(c.food)L.push('Karma: '+c.food);L.push('BARF hotelu: '+(c.barf?'tak':'nie'));if(c.meds)L.push('Leki: '+c.meds)});
