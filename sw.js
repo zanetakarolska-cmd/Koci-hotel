@@ -1,7 +1,7 @@
 /* Koci hotel: działa offline. Zmień VERSION po każdej aktualizacji plików. */
-const VERSION = 'koci-hotel-v4';
+const VERSION = 'koci-hotel-v5';
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest',
+  './', 'index.html', 'ankieta.html', 'pakiety.js', 'manifest.webmanifest',
   'fonts/fonts.css', 'fonts/fredoka-latin.woff2', 'fonts/fredoka-latin-ext.woff2',
   'fonts/nunito-latin.woff2', 'fonts/nunito-latin-ext.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'
