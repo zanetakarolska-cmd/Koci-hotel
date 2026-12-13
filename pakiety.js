@@ -12,6 +12,7 @@ window.KH = {
     { nazwa: 'Opieka indywidualna', tydzien: 105, weekend: 115, swieta: 135, dlugi: 90, dlugiOd: 7,
       opis: 'Wszystko z Opieki z uwagą oraz indywidualny plan pobytu, łagodna adaptacja i wsparcie behawioralne.' }
   ],
+  weekendJakSwieta: true, // pobyty krótsze niż 7 dób: weekend (pt–nd) po stawce świątecznej
   barf: 25, // BARF hotelu, zł za dobę
   /* Okresy liczone po cenie "święta / wakacje / ferie" (od – do, włącznie). Dni ustawowo wolne doliczają się same. */
   okresy: [
@@ -45,8 +46,8 @@ window.KH = {
     for (let d = a; d < z; d++) {
       let r, c;
       if (p.dlugi && n >= (p.dlugiOd || 7)) { r = 'pobyt ' + (p.dlugiOd || 7) + '+ dób'; c = p.dlugi; }
-      else if (K.dzienSwiateczny(d)) { r = 'święta / wakacje / ferie'; c = p.swieta; }
-      else { const w = new Date(d * DAY).getUTCDay(); if (w === 5 || w === 6 || w === 0) { r = 'weekend'; c = p.weekend; } else { r = 'dni powszednie'; c = p.tydzien; } }
+      else if (K.dzienSwiateczny(d)) { r = K.weekendJakSwieta ? 'weekend / święta / ferie' : 'święta / wakacje / ferie'; c = p.swieta; }
+      else { const w = new Date(d * DAY).getUTCDay(); if (w === 5 || w === 6 || w === 0) { if (K.weekendJakSwieta) { r = 'weekend / święta / ferie'; c = p.swieta; } else { r = 'weekend'; c = p.weekend; } } else { r = 'dni powszednie'; c = p.tydzien; } }
       const k = r + '|' + c; grp[k] = (grp[k] || 0) + 1; suma += c;
     }
     return { suma, noce: n, opis: Object.entries(grp).map(([k, ile]) => { const [r, c] = k.split('|'); return [ile, r, +c]; }) };
