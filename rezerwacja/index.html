@@ -156,9 +156,10 @@ main{max-width:640px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15px;margin-top:14px}
 .chk input{width:24px;height:24px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--acc)}
 .radio{display:flex;gap:16px;margin-top:6px;font-weight:400}.radio label{display:flex;gap:6px;align-items:center;margin:0;font-weight:600}.radio input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--acc)}
+.rates{display:grid;grid-template-columns:1fr auto;gap:2px 14px;margin:6px 0 6px 28px;font-size:14px;color:var(--mute)}.rates b{color:var(--ink);font-weight:700;text-align:right}
 .pkNote{font-size:14px;color:var(--mute);margin:6px 0 0}
 .promo{margin-top:14px;padding:10px 14px;border-radius:12px;background:light-dark(#f7ecf4,#3a2233);font-weight:700}.promo[hidden]{display:none}
-.c_kodInfo{display:block;margin:-6px 0 10px;font-weight:700;color:var(--mute)}.c_kodInfo[hidden]{display:none}
+.c_kodInfo{display:block;margin:-2px 0 12px;font-weight:700;color:var(--mute)}.c_kodInfo[hidden]{display:none}
 .pk{display:block;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:400;cursor:pointer}
 .pk input{width:20px;height:20px;min-height:0;margin:0 8px 0 0;display:inline;vertical-align:-4px;accent-color:var(--acc)}
 .pk b{font-weight:700}.pk span{display:block;color:var(--mute);font-size:14px;margin-left:28px}
@@ -174,6 +175,7 @@ button.send{width:100%;min-height:54px;font-size:18px;margin-top:18px;background
 <form id="f" novalidate>
   <div class="box">
     <h2>Termin</h2>
+    <div id="kodWrap" hidden><label>Kod rabatowy (jeśli masz)<input id="kod" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><small id="kodInfo" class="c_kodInfo" hidden></small></div>
     <div class="row">
       <label>Przyjazd *<input type="date" id="from" required></label>
       <label>Wyjazd *<input type="date" id="to" required></label>
@@ -238,15 +240,16 @@ const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce'
 const KH=window.KH||{pakiety:[],whatsapp:''};
 const t=new Date(),today=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())).toISOString().slice(0,10);
 $('from').min=today;$('to').min=today;
-const PK=KH.pakiety||[];{const r=[].concat(KH.rabatKolejnyKot||[]).map(Number).filter(x=>x>0);const e=document.getElementById('promo');if(e&&r.length){e.textContent='🐾 Drugi kot '+r[0]+'% taniej'+(r.length>1?', trzeci i kolejny '+r[1]+'% taniej!':'!');e.hidden=false}}const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),catKod=d=>((d.querySelector('.c_kod')||{}).value||'').trim(),catHod=d=>!!(KH.hodowla&&KH.hodowla.kod)&&normKod(catKod(d))===normKod(KH.hodowla.kod);
+const PK=KH.pakiety||[];{const r=[].concat(KH.rabatKolejnyKot||[]).map(Number).filter(x=>x>0);const e=document.getElementById('promo');if(e&&r.length){e.textContent='🐾 Drugi kot '+r[0]+'% taniej'+(r.length>1?', trzeci i kolejny '+r[1]+'% taniej!':'!');e.hidden=false}}const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),kodVal=()=>(($('kod')||{}).value||'').trim(),kodOk=()=>!!(KH.hodowla&&KH.hodowla.kod)&&!!kodVal()&&normKod(kodVal())===normKod(KH.hodowla.kod),
+  catHod=d=>kodOk()&&!!(d.querySelector('.c_kodOn')||{}).checked,catKod=d=>catHod(d)?kodVal():'';
 const allHod=()=>{const B=[...document.querySelectorAll('.catbox')];return B.length>0&&B.every(catHod)};const selPk=()=>{const r=document.querySelector('input[name=pk]:checked');return r?PK[+r.value]:null};
-if(PK.length){$('pkWrap').hidden=false;$('pkList').innerHTML=PK.map((p,i)=>`<label class="pk"><input type="radio" name="pk" value="${i}"><b>${esc(p.nazwa)}</b><span>${KH.weekendJakSwieta?`${p.tydzien} zł dni powszednie (pn–czw) · ${p.swieta} zł weekendy (pt–nd), święta, ferie, wakacje`:`${p.tydzien} zł dni powszednie · ${p.weekend} zł weekend (pt–nd) · ${p.swieta} zł święta, ferie, wakacje`} · ${p.dlugi} zł/doba przy pobycie ${p.dlugiOd||7}+ dób</span>${p.opis?'<span>'+esc(p.opis)+'</span>':''}</label>`).join('');
-  if(KH.swietaZawszeOpis)$('pkList').insertAdjacentHTML('beforeend','<p class="pkNote">Stawka świąteczna obowiązuje zawsze, także przy pobycie 7+ dób: '+esc(KH.swietaZawszeOpis)+'.</p>')}
+if(PK.length){$('pkWrap').hidden=false;$('pkList').innerHTML=PK.map((p,i)=>`<label class="pk"><input type="radio" name="pk" value="${i}"><b>${esc(p.nazwa)}</b><div class="rates"><span>Dni powszednie</span><b>${p.tydzien} zł</b><span>Weekend (pt–nd)</span><b>${KH.weekendJakSwieta?p.swieta:p.weekend} zł</b><span>Pobyt od ${p.dlugiOd||7} dób</span><b>${p.dlugi} zł</b><span>Święta i ferie *</span><b>${p.swieta} zł</b></div>${p.opis?'<span>'+esc(p.opis)+'</span>':''}</label>`).join('');
+  if(KH.swietaZawszeOpis)$('pkList').insertAdjacentHTML('beforeend','<p class="pkNote">Ceny za dobę za kota. * Stawka świąteczna obowiązuje zawsze, także przy pobycie od 7 dób: '+esc(KH.swietaZawszeOpis)+'.'+((KH.okresy||[]).length?' W wakacje letnie ('+(KH.okresy||[]).map(o=>o[0].slice(8,10)+'.'+o[0].slice(5,7)+'–'+o[1].slice(8,10)+'.'+o[1].slice(5,7)).join(', ')+') stawka świąteczna dotyczy pobytów krótszych niż 7 dób.':'')+'</p>')}
 let n=0;
 function addCat(){n++;const d=document.createElement('div');d.className='catbox';d.innerHTML=`
   ${n>1?'<h3 style="font-family:Fredoka;font-weight:600;margin:10px 0 0">Kot '+n+' <button type="button" class="rm" style="min-height:32px;padding:0 10px;float:right">Usuń</button></h3>':''}
   <div class="row"><label>Imię kota *<input class="c_name" required></label><label>Wiek (lata) *<input class="c_age" required inputmode="decimal"></label></div>
-  ${KH.hodowla?`<label>Kod rabatowy (jeśli masz)<input class="c_kod" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><small class="c_kodInfo" hidden></small>`:''}
+  ${KH.hodowla?`<label class="chk c_kodW" style="font-weight:600"${kodOk()?'':' hidden'}><input type="checkbox" class="c_kodOn" checked> Kod rabatowy dotyczy tego kota</label>`:''}
   <label>Numer chip<input class="c_chip" inputmode="numeric"></label>
   <label style="margin-bottom:0">Kastracja / sterylizacja *</label><div class="radio"><label><input type="radio" name="castr${n}" value="tak"> tak</label><label><input type="radio" name="castr${n}" value="nie"> nie</label></div>
   <label>Data ostatniego szczepienia *<input class="c_vacc" type="date" required></label>
@@ -268,16 +271,20 @@ function estimate(){const a=$('from').value,b=$('to').value,n=a&&b&&dn(b)>dn(a)?
   if(!ok)return null;
   return{tot:R(tot),lines:L,zl}}
 function upd(){const a=$('from').value,b=$('to').value;if(a)$('to').min=a;$('nights').textContent=a&&b&&dn(b)>dn(a)?nights(dn(b)-dn(a)):'';
+  {const ok=kodOk(),m=document.querySelectorAll('.catbox').length>1;document.querySelectorAll('.c_kodW').forEach(w=>w.hidden=!ok||!m)}
   $('pkReq').hidden=allHod();const e=estimate();
   const html=e?'<b>Szacunkowy koszt: '+e.zl(e.tot)+'</b><br><span style="font-weight:400;font-size:14px">'+e.lines.map(esc).join('<br>')+'<br>Ostateczną kwotę podam w potwierdzeniu.</span>':'';
   ['quote','quote2'].forEach(id=>{$(id).hidden=!e;$(id).innerHTML=html})}
 document.addEventListener('input',e=>{if(e.target.matches('.c_name'))upd()});
-document.addEventListener('change',e=>{if(e.target.matches('input[name=pk],.c_barf'))upd()});
-document.addEventListener('input',e=>{if(e.target.matches('.c_kod')){const d=e.target.closest('.catbox'),i=d.querySelector('.c_kodInfo'),v=catKod(d);i.hidden=!v;i.textContent=catHod(d)?'✓ Kod przyjęty':'Nieznany kod';upd()}});
+document.addEventListener('change',e=>{if(e.target.matches('input[name=pk],.c_barf,.c_kodOn'))upd()});
+if(KH.hodowla&&KH.hodowla.kod)$('kodWrap').hidden=false;
+document.addEventListener('input',e=>{if(e.target.id==='kod'){const i=$('kodInfo'),ok=kodOk();i.hidden=!kodVal();i.textContent=ok?'✓ Kod przyjęty. Cena policzy się automatycznie.':'Nieznany kod';
+  upd()}});
 $('from').onchange=upd;$('to').onchange=upd;
 const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 let link='';
 $('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('msg').innerHTML='<div class="msg bad">'+t+'</div>';return null};
+  if(kodVal()&&!kodOk())return bad('Kod rabatowy jest nieprawidłowy. Popraw go albo usuń.');
   const v=id=>$(id).value.trim(),from=v('from'),to=v('to');
   if(!from||!to)return bad('Wybierz datę przyjazdu i wyjazdu.');
   if(dn(to)<=dn(from))return bad('Data wyjazdu musi być późniejsza niż przyjazdu.');
@@ -286,7 +293,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('msg').i
   if(!v('emName')||!v('emPhone'))return bad('Podaj kontakt awaryjny.');
   const cats=[];for(const d of document.querySelectorAll('.catbox')){const q=c=>d.querySelector(c).value.trim(),cs=d.querySelector('input[type=radio]:checked');
     const c={name:q('.c_name'),age:q('.c_age'),chip:q('.c_chip'),castr:cs?cs.value:'',vacc:q('.c_vacc'),food:q('.c_food'),meds:q('.c_meds'),felv:(d.querySelector('input[name^=felv]:checked')||{}).value||'',giardia:(d.querySelector('input[name^=giar]:checked')||{}).value||'',barf:!!(d.querySelector('.c_barf')||{}).checked,hodowla:catHod(d),kod:catKod(d)};
-    if(catKod(d)&&!catHod(d))return bad('Kod rabatowy przy kocie '+esc(q('.c_name')||'')+' jest nieprawidłowy. Popraw go albo usuń.');
+
     if(c.vacc){const[y,m,dd]=c.vacc.split('-').map(Number);c.vaccTo=new Date(Date.UTC(y+2,m-1,dd)).toISOString().slice(0,10)}
     if(!c.name||!c.age)return bad('Podaj imię i wiek każdego kota.');if(!c.castr)return bad('Zaznacz, czy kot '+esc(c.name)+' jest wykastrowany.');if(!c.felv)return bad('Zaznacz, czy kot '+esc(c.name)+' ma aktualne badanie FeLV/FIV.');if(!c.giardia)return bad('Zaznacz, czy kot '+esc(c.name)+' ma aktualne badanie na pasożyty (giardia).');if(!c.vacc)return bad('Podaj datę ostatniego szczepienia kota '+esc(c.name)+'.');
     if(dn(c.vacc)>dn(from)-21)return bad('Szczepienie kota '+esc(c.name)+' musi być wykonane najpóźniej 21 dni przed przyjazdem.');if(dn(c.vaccTo)<dn(to))return bad('Szczepienie kota '+esc(c.name)+' straci ważność przed końcem pobytu. Prosimy o doszczepienie.');cats.push(c)}
