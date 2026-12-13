@@ -33,7 +33,7 @@ h1{font-size:clamp(28px,4.5vw,42px)}h2{font-size:22px}
 header{background:var(--band);color:var(--bandink);padding:calc(22px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 18px max(4vw,16px,env(safe-area-inset-left))}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
 .stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;font-weight:600}
-.stats b{font-family:Fredoka;font-size:24px;font-weight:600;margin-right:4px}
+.stats b{font-family:Fredoka;font-size:24px;font-weight:600;margin-right:4px}.stats .fut{opacity:.85}.stats .fut b{font-size:20px}
 main{max-width:1240px;margin:auto;padding:18px max(4vw,16px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
 .backup{margin-top:20px;padding-top:14px;border-top:1.5px solid var(--line)}.backup p{margin:4px 0 10px;font-size:14px;color:var(--mute)}.backup .acts{justify-content:flex-start;margin-top:8px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
@@ -348,10 +348,10 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 32</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 33</p>
 </form></dialog>
 <script src="pakiety.js"></script>
-<script>if((window.KH||{}).wersja!==32&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
+<script>if((window.KH||{}).wersja!==33&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -362,6 +362,7 @@ const ds=n=>new Date(n*DAY).toISOString().slice(0,10);
 const now=new Date(),TODAY=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/DAY;
 const WD=['nd','pn','wt','śr','cz','pt','sb'],WDL=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
 const MON=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+const GEN=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
 const LOC=['styczniu','lutym','marcu','kwietniu','maju','czerwcu','lipcu','sierpniu','wrześniu','październiku','listopadzie','grudniu'];
 const MONL=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
 const ymd=n=>{const d=new Date(n*DAY);return[d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCDay()]};
@@ -434,7 +435,7 @@ document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>show(b.data
 function render(){
   const occ=onDay(TODAY).length,arr=B.filter(b=>dn(b.from)===TODAY).length,dep=B.filter(b=>dn(b.to)===TODAY).length;
   const[y,m]=ymd(TODAY),m0=mStart(y,m),m1=mStart(y,m+1),rev=B.reduce((s,b)=>s+revenueIn(b,m0,m1),0);
-  $('stats').innerHTML=`<span><b>${occ}/${N}</b>zajęte dziś</span><span><b>${arr}</b>${arr===1?'przyjazd':'przyjazdy'}</span><span><b>${dep}</b>${dep===1?'wyjazd':'wyjazdy'}</span><span><b>${zl(rev).replace(' zł','')}</b>zł w ${LOC[m]}</span>`;
+  $('stats').innerHTML=`<span><b>${occ}/${N}</b>zajęte dziś</span><span><b>${arr}</b>${arr===1?'przyjazd':'przyjazdy'}</span><span><b>${dep}</b>${dep===1?'wyjazd':'wyjazdy'}</span><span><b>${zl(rev).replace(' zł','')}</b>zł w ${LOC[m]}</span>`+(()=>{const tot=B.reduce((t,b)=>t+revenueIn(b,m0,Infinity),0);return tot>rev+0.005?`<span class="fut"><b>${zl(tot).replace(' zł','')}</b>zł razem od ${GEN[m]}</span>`:''})();
   if(view==='grafik')renderGrid();if(view==='miesiac')renderMonth();if(view==='koty')renderCats();if(view==='stat')renderStats();
   fillDatalists();
 }
