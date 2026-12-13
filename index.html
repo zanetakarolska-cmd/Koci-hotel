@@ -348,10 +348,10 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 34</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 35</p>
 </form></dialog>
 <script src="pakiety.js"></script>
-<script>if((window.KH||{}).wersja!==34&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
+<script>if((window.KH||{}).wersja!==35&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -812,6 +812,7 @@ function confirmText(L){L=[...L].sort((a,b)=>a.cat.localeCompare(b.cat,'pl'));co
   if(priced){T.push('');lines.forEach(x=>T.push(x));T.push('*Do zapłaty: '+zl(Math.max(0,tot-paid))+'*'+(paid>0?' (wpłacono już '+zl(paid)+')':''),'Płatność w dniu przyjęcia kota.')}
   T.push('','Przypominam: przed przyjazdem kot musi być zabezpieczony przed pchłami i ektopasożytami.','','Do zobaczenia!');
   return T.join('\n')}
+const smsLink=(phone,text)=>'sms:+'+waNum(phone)+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(String(text).replace(/\*/g,''));
 const waLink=(phone,text)=>'https://wa.me/'+waNum(phone)+'?text='+encodeURIComponent(text);
 $('waBtn').onclick=()=>{const b=editing;if(!b)return;const L=B.filter(x=>x.from===b.from&&x.to===b.to&&norm(x.owner)===norm(b.owner));window.open(waLink(b.phone,confirmText(L.length?L:[b])),'_blank')};
 
@@ -867,7 +868,7 @@ function acceptReq(i){const o=P[i],made=[],y=ymd(TODAY)[0];const pk=PKG.find(x=>
   const link=waLink(o.phone,confirmText(made));
   $('zList').innerHTML=`<div class="req"><h3>Zaakceptowano ✓</h3><div>Dodałam do kalendarza: ${made.map(b=>'<b>'+esc(b.cat)+'</b> (miejsce '+b.place+')').join(', ')}.</div>
    <pre style="white-space:pre-wrap;font:inherit;font-size:14px;background:var(--bg);border-radius:12px;padding:10px;margin:10px 0">${esc(confirmText(made))}</pre>
-   <div class="acts" style="justify-content:flex-start"><a class="wa" target="_blank" rel="noopener" href="${esc(link)}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;text-decoration:none;color:#08311a">📲 Wyślij potwierdzenie na WhatsApp</a><button type="button" id="zMore">Pozostałe zgłoszenia</button></div>
+   <div class="acts" style="justify-content:flex-start"><a class="wa" target="_blank" rel="noopener" href="${esc(link)}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;text-decoration:none;color:#08311a">📲 Wyślij potwierdzenie na WhatsApp</a><a href="${esc(smsLink(o.phone,confirmText(made)))}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;text-decoration:none;border:1.5px solid var(--acc);color:var(--acc)">✉️ Wyślij SMS-em</a><button type="button" id="zMore">Pozostałe zgłoszenia</button></div>
    <p class="hint">Cenę, rabat albo miejsce możesz jeszcze zmienić w rezerwacji, zanim wyślesz potwierdzenie.</p></div>`;
   $('zMore').onclick=renderReqs}
 function rejectReq(i){const o=P[i];P.splice(i,1);lsSave();updReqN();
