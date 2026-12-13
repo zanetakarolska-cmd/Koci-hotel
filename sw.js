@@ -1,5 +1,5 @@
 /* Koci hotel: działa offline. Zmień VERSION po każdej aktualizacji plików. */
-const VERSION = 'koci-hotel-v31';
+const VERSION = 'koci-hotel-v32';
 const FILES = [
   './', 'index.html', 'ankieta.html', 'rezerwacja/index.html', 'pakiety.js', 'manifest.webmanifest',
   'fonts/fonts.css', 'fonts/fredoka-latin.woff2', 'fonts/fredoka-latin-ext.woff2',
@@ -24,6 +24,16 @@ self.addEventListener('fetch', e => {
       const timeout = new Promise(r => setTimeout(r, 3000));
       try { const res = await Promise.race([net, timeout]); if (res) return res; } catch (err) {}
       return (await cache.match(page)) || net;
+    }));
+    return;
+  }
+  /* Cennik (pakiety.js): też najpierw internet, żeby ceny i opisy były zawsze aktualne. */
+  if (new URL(req.url).pathname.endsWith('/pakiety.js')) {
+    e.respondWith(caches.open(VERSION).then(async cache => {
+      const net = fetch(req, {cache: 'no-store'}).then(res => { if (res.ok) cache.put('pakiety.js', res.clone()); return res; });
+      const timeout = new Promise(r => setTimeout(r, 3000));
+      try { const res = await Promise.race([net, timeout]); if (res) return res; } catch (err) {}
+      return (await cache.match('pakiety.js')) || net;
     }));
     return;
   }

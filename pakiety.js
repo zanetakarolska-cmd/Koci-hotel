@@ -2,15 +2,16 @@
    Zmieniaj tylko wartości. Ceny w zł za dobę.
    tydzien = dni powszednie, weekend = pt–nd, swieta = święta / wakacje / ferie, dlugi = pobyt od 'dlugiOd' dób (cała doba po tej cenie). */
 window.KH = {
+  wersja: 32, // zmieniaj razem z wersją aplikacji
   hotel: 'Hotel dla kotów KocieWakacje.pl',
   whatsapp: '48532361800',
   pakiety: [
     { nazwa: 'Spokojny pobyt', tydzien: 85, weekend: 90, swieta: 110, dlugi: 85, dlugiOd: 7,
       opis: 'Własna przestrzeń z dostępem do indywidualnej woliery i antresoli, wzbogacone środowisko, krótki raport dzienny ze zdjęciem.' },
     { nazwa: 'Opieka z uwagą', tydzien: 95, weekend: 105, swieta: 125, dlugi: 95, dlugiOd: 7,
-      opis: 'Wszystko ze Spokojnego pobytu, a do tego więcej indywidualnej uwagi: dodatkowy czas z opiekunem, spacery w szelkach (dla chętnych kotów) i zabawy edukacyjne.' },
+      opis: 'Wszystko ze Spokojnego pobytu, a do tego więcej czasu i uwagi: spacery w szelkach (dla chętnych kotów), dodatkowe zabawy edukacyjne, maty i zabawki węchowe.' },
     { nazwa: 'Opieka indywidualna', tydzien: 110, weekend: 120, swieta: 140, dlugi: 110, dlugiOd: 7,
-      opis: 'Dla kotów, które potrzebują szczególnej troski: regularnego podawania leków, specjalnej diety lub karmienia, a także dla kotów starszych i bardzo wrażliwych. Indywidualny plan pobytu, łagodna adaptacja i codzienna obserwacja samopoczucia kota.' }
+      opis: 'Dla kotów wymagających szczególnej uwagi lub opieki, np. podawania leków, kotów starszych, po zabiegach lub bardziej wrażliwych, a także dla kotek ciężarnych oraz kotek karmiących razem z kociętami.' }
   ],
   weekendJakSwieta: false, // true = weekend (pt–nd) w krótkich pobytach po stawce świątecznej
   /* krótki pobyt kosztuje zawsze trochę mniej niż 7 dób: każda doba krócej = co najmniej o tyle zł taniej */
@@ -20,11 +21,12 @@ window.KH = {
   barf: 25, // BARF hotelu, zł za dobę
   /* STAWKA ŚWIĄTECZNA ZAWSZE (także przy pobycie 7+ dób). Te dni liczą się same co roku:
      23.12–6.01, Wielkanoc pt–pn, 1–3 maja, Boże Ciało (dzień przed, dzień, dzień po), 14–16 sierpnia, 30.10–3.11.
-     Ferie zimowe w woj. śląskim zmieniają się co roku – dopisz je tutaj (od – do, włącznie): */
+     Ferie zimowe (woj. śląskie i małopolskie) zmieniają się co roku – dopisz je tutaj (od – do, włącznie, z sobotą przed feriami): */
   ferie: [
-    ['2027-01-16', '2027-01-31', 'ferie zimowe (śląskie)']
+    ['2027-01-16', '2027-01-31', 'śląskie'],
+    ['2027-02-13', '2027-02-28', 'małopolskie']
   ],
-  swietaZawszeOpis: '23.12–6.01, ferie zimowe (woj. śląskie), Wielkanoc (pt–pn), 1–3 maja, Boże Ciało (dzień przed, dzień, dzień po), 14–16 sierpnia, 30.10–3.11',
+  swietaZawszeOpis: '23.12–6.01, ferie zimowe (woj. śląskie i małopolskie), Wielkanoc (pt–pn), 1–3 maja, Boże Ciało (dzień przed, dzień, dzień po), 14–16 sierpnia, 30.10–3.11',
   /* Okresy po stawce świątecznej tylko przy pobytach krótszych niż 7 dób (od – do, włącznie). Pozostałe dni ustawowo wolne doliczają się same. */
   okresy: [
     ['2027-06-26', '2027-08-31', 'wakacje letnie']
@@ -51,7 +53,11 @@ window.KH = {
     if (m === 5 && x <= 3) return true;                  // 1–3 maja
     if (m === 8 && x >= 14 && x <= 16) return true;      // 14–16 sierpnia
     if ((m === 10 && x >= 30) || (m === 11 && x <= 3)) return true; // 30.10–3.11
-    return (K.ferie || []).some(o => d >= dn(o[0]) && d <= dn(o[1]));
+    return !!K.dzienFerie(d);
+  };
+  /* ferie: zwraca nazwy województw albo '' */
+  K.dzienFerie = function (d) {
+    return (K.ferie || []).filter(o => d >= dn(o[0]) && d <= dn(o[1])).map(o => o[2]).join(', ');
   };
   K.dzienSwiateczny = function (d) {
     if (K.dzienZawsze(d)) return true;

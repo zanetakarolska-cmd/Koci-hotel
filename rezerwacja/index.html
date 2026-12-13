@@ -156,7 +156,17 @@ main{max-width:640px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15px;margin-top:14px}
 .chk input{width:24px;height:24px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--acc)}
 .radio{display:flex;gap:16px;margin-top:6px;font-weight:400}.radio label{display:flex;gap:6px;align-items:center;margin:0;font-weight:600}.radio input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--acc)}
-.rates{margin:8px 0 8px 28px;font-size:14px;color:var(--mute)}.rates>div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.rates b{color:var(--ink);font-weight:700;white-space:nowrap}.rates .sep{border-top:1px solid var(--line);margin-top:5px;padding-top:7px}.rates .hol b{color:var(--acc)}.pk .rates span{margin:0;display:inline}
+.rates{margin:8px 0 8px 28px;font-size:14px;color:var(--mute)}.rates>div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.rates b{color:var(--ink);font-weight:700;white-space:nowrap}.rates .sep{border-top:1px solid var(--line);margin-top:5px;padding-top:7px}.rates .hol b{color:light-dark(#d0428f,#f08ac4)}.pk .rates span{margin:0;display:inline}
+.cal{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;padding:10px}
+.calNav{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);font-weight:600}.calNav button{width:40px;min-height:36px;padding:0;font-size:22px;line-height:1}
+.calMs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:6px}.calT{font-weight:700;text-align:center;margin:4px 0;text-transform:capitalize}
+.calG{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.calG i{font-style:normal;font-size:12px;color:var(--mute)}
+.calG .d{position:relative;min-height:38px;padding:0;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.calG .d.past{opacity:.3;cursor:default}.calG .d.in{background:light-dark(#f7ecf4,#3a2233)}.calG .d.sel{background:var(--acc);color:var(--accink)}
+.calG .d.sw::after,.calG .d.fe::after,.dot{content:'';display:inline-block;width:7px;height:7px;border-radius:50%}
+.calG .d.sw::after,.calG .d.fe::after{position:absolute;left:50%;bottom:3px;transform:translateX(-50%)}
+.calG .d.sw::after,.dot.sw{background:light-dark(#d0428f,#f08ac4)}.calG .d.fe::after,.dot.fe{background:light-dark(#2f6fd6,#7fb2ff)}.calG .d.sel::after{background:var(--accink)}
+.calL{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--mute)}.calL span{display:flex;align-items:center;gap:6px}.calL .dot{flex:none}
 .pkNote{font-size:14px;color:var(--mute);margin:6px 0 0}
 .promo{margin-top:14px;padding:10px 14px;border-radius:12px;background:light-dark(#f7ecf4,#3a2233);font-weight:700}.promo[hidden]{display:none}
 .c_kodInfo{display:block;margin:-2px 0 12px;font-weight:700;color:var(--mute)}.c_kodInfo[hidden]{display:none}
@@ -181,6 +191,7 @@ button.send{width:100%;min-height:54px;font-size:18px;margin-top:18px;background
       <label>Wyjazd *<input type="date" id="to" required></label>
     </div>
     <div id="nights" class="sample" style="margin-top:6px"></div>
+    <div id="cal" class="cal" aria-label="Kalendarz"></div>
     <div id="pkWrap" hidden><label style="margin-bottom:0">Pakiet <span id="pkReq">*</span></label><div id="pkList"></div></div>
     <div id="quote" class="msg ok" hidden></div>
     <p class="sample">Przyjęcia i odbiory: 15:00–20:00. Doba hotelowa to 24 h od przyjęcia kota.</p>
@@ -238,6 +249,7 @@ const MON=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','g
 const fmt=s=>{const d=new Date(dn(s)*DAY);return WD[d.getUTCDay()]+', '+d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()};
 const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce':k+' nocy';
 const KH=window.KH||{pakiety:[],whatsapp:''};
+if(KH.wersja!==32&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}
 const t=new Date(),today=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())).toISOString().slice(0,10);
 $('from').min=today;$('to').min=today;
 const PK=KH.pakiety||[];{const r=[].concat(KH.rabatKolejnyKot||[]).map(Number).filter(x=>x>0);const e=document.getElementById('promo');if(e&&r.length){e.textContent='🐾 Drugi kot '+r[0]+'% taniej'+(r.length>1?', trzeci i kolejny '+r[1]+'% taniej!':'!');e.hidden=false}}const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),kodVal=()=>(($('kod')||{}).value||'').trim(),kodOk=()=>!!(KH.hodowla&&KH.hodowla.kod)&&!!kodVal()&&normKod(kodVal())===normKod(KH.hodowla.kod),
@@ -270,7 +282,22 @@ function estimate(){const a=$('from').value,b=$('to').value,n=a&&b&&dn(b)>dn(a)?
     tot+=base;L.push(t)});
   if(!ok)return null;
   return{tot:R(tot),lines:L,zl}}
-function upd(){const a=$('from').value,b=$('to').value;if(a)$('to').min=a;$('nights').textContent=a&&b&&dn(b)>dn(a)?nights(dn(b)-dn(a)):'';
+/* kalendarz z zaznaczonymi świętami i feriami */
+let calM=(()=>{const d=new Date(dn(today)*DAY);return d.getUTCFullYear()*12+d.getUTCMonth()})();
+const iso=d=>new Date(d*DAY).toISOString().slice(0,10),MONF=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+function calMonth(ym){const y=Math.floor(ym/12),m=ym%12,first=Date.UTC(y,m,1)/DAY,len=Math.round((Date.UTC(y,m+1,1)/DAY)-first),off=(new Date(first*DAY).getUTCDay()+6)%7;
+  const a=$('from').value?dn($('from').value):null,b=$('to').value?dn($('to').value):null,t0=dn(today);let h='<div class="calM"><div class="calT">'+MONF[m]+' '+y+'</div><div class="calG">'+['pn','wt','śr','cz','pt','sb','nd'].map(x=>'<i>'+x+'</i>').join('')+'<span></span>'.repeat(off);
+  for(let d=first;d<first+len;d++){const fe=KH.dzienFerie?KH.dzienFerie(d):'',sw=!fe&&KH.dzienZawsze&&KH.dzienZawsze(d);
+    const c=['d',d<t0?'past':'',sw?'sw':'',fe?'fe':'',a!==null&&d===a?'sel':'',b!==null&&d===b?'sel':'',a!==null&&b!==null&&d>a&&d<b?'in':''].filter(Boolean).join(' ');
+    h+='<button type="button" class="'+c+'" data-d="'+d+'"'+(d<t0?' disabled':'')+(fe?' title="ferie: '+esc(fe)+'"':sw?' title="stawka świąteczna"':'')+'>'+(d-first+1)+'</button>'}
+  return h+'</div></div>'}
+function renderCal(){if(!$('cal'))return;$('cal').innerHTML='<div class="calNav"><button type="button" data-nav="-1" aria-label="Poprzedni miesiąc">‹</button><span>Wybierz przyjazd, potem wyjazd</span><button type="button" data-nav="1" aria-label="Następny miesiąc">›</button></div><div class="calMs">'+calMonth(calM)+calMonth(calM+1)+'</div><div class="calL"><span><b class="dot sw"></b>święta – stawka świąteczna</span><span><b class="dot fe"></b>ferie zimowe (śląskie, małopolskie) – stawka świąteczna</span></div>'}
+$('cal').addEventListener('click',e=>{const nv=e.target.closest('[data-nav]');if(nv){const t0=dn(today),d=new Date(t0*DAY),min=d.getUTCFullYear()*12+d.getUTCMonth();calM=Math.max(min,calM+ +nv.dataset.nav);renderCal();return}
+  const b=e.target.closest('button[data-d]');if(!b||b.disabled)return;const d=+b.dataset.d,a=$('from').value?dn($('from').value):null,z=$('to').value?dn($('to').value):null;
+  if(a===null||z!==null||d<=a){$('from').value=iso(d);$('to').value=''}else $('to').value=iso(d);
+  $('from').dispatchEvent(new Event('change',{bubbles:true}));$('to').dispatchEvent(new Event('change',{bubbles:true}));upd()});
+renderCal();
+function upd(){const a=$('from').value,b=$('to').value;renderCal();if(a)$('to').min=a;$('nights').textContent=a&&b&&dn(b)>dn(a)?nights(dn(b)-dn(a)):'';
   {const ok=kodOk(),m=document.querySelectorAll('.catbox').length>1;document.querySelectorAll('.c_kodW').forEach(w=>w.hidden=!ok||!m)}
   $('pkReq').hidden=allHod();const e=estimate();
   const html=e?'<b>Szacunkowy koszt: '+e.zl(e.tot)+'</b><br><span style="font-weight:400;font-size:14px">'+e.lines.map(esc).join('<br>')+'<br>Ostateczną kwotę podam w potwierdzeniu.</span>':'';

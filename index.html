@@ -348,9 +348,10 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 31</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 32</p>
 </form></dialog>
 <script src="pakiety.js"></script>
+<script>if((window.KH||{}).wersja!==32&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
 <script>
 {
 const $=id=>document.getElementById(id);
