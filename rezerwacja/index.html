@@ -176,7 +176,8 @@ button.send{width:100%;min-height:54px;font-size:18px;margin-top:18px;background
       <label>Wyjazd *<input type="date" id="to" required></label>
     </div>
     <div id="nights" class="sample" style="margin-top:6px"></div>
-    <div id="pkWrap" hidden><label style="margin-bottom:0">Pakiet *</label><div id="pkList"></div></div>
+    <div id="hodWrap" hidden><label style="margin-bottom:0">Czy kot pochodzi z hodowli <span id="hodName"></span>? *</label><div class="radio"><label><input type="radio" name="hod" value="tak"> tak</label><label><input type="radio" name="hod" value="nie"> nie</label></div></div>
+    <div id="pkWrap" hidden><label style="margin-bottom:0">Pakiet <span id="pkReq">*</span></label><div id="pkList"></div></div>
     <div id="quote" class="msg ok" hidden></div>
     <p class="sample">Przyjęcia i odbiory: 15:00–20:00. Doba hotelowa to 24 h od przyjęcia kota.</p>
   </div>
@@ -233,7 +234,8 @@ const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce'
 const KH=window.KH||{pakiety:[],whatsapp:''};
 const t=new Date(),today=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())).toISOString().slice(0,10);
 $('from').min=today;$('to').min=today;
-const PK=KH.pakiety||[];const selPk=()=>{const r=document.querySelector('input[name=pk]:checked');return r?PK[+r.value]:null};
+const PK=KH.pakiety||[];const isHod=()=>!!KH.hodowla&&(document.querySelector('input[name=hod]:checked')||{}).value==='tak';
+if(KH.hodowla){$('hodWrap').hidden=false;$('hodName').textContent=KH.hodowla.nazwa}const selPk=()=>{const r=document.querySelector('input[name=pk]:checked');return r?PK[+r.value]:null};
 if(PK.length){$('pkWrap').hidden=false;$('pkList').innerHTML=PK.map((p,i)=>`<label class="pk"><input type="radio" name="pk" value="${i}"><b>${esc(p.nazwa)}</b><span>${KH.weekendJakSwieta?`${p.tydzien} zł dni powszednie (pn–czw) · ${p.swieta} zł weekendy (pt–nd), święta, ferie, wakacje`:`${p.tydzien} zł dni powszednie · ${p.weekend} zł weekend (pt–nd) · ${p.swieta} zł święta, wakacje, ferie`} · ${p.dlugi} zł/doba przy pobycie ${p.dlugiOd||7}+ dób</span>${p.opis?'<span>'+esc(p.opis)+'</span>':''}</label>`).join('')}
 let n=0;
 function addCat(){n++;const d=document.createElement('div');d.className='catbox';d.innerHTML=`
@@ -245,15 +247,18 @@ function addCat(){n++;const d=document.createElement('div');d.className='catbox'
   <label style="margin-bottom:0">Czy kot ma aktualne badanie FeLV/FIV? *</label><div class="radio"><label><input type="radio" name="felv${n}" value="tak"> tak</label><label><input type="radio" name="felv${n}" value="nie"> nie</label></div>
   <label style="margin-bottom:0">Czy kot ma aktualne badanie na pasożyty (giardia)? *</label><div class="radio"><label><input type="radio" name="giar${n}" value="tak"> tak</label><label><input type="radio" name="giar${n}" value="nie"> nie</label></div>
   <label>Karma (jaka, ile razy dziennie)<input class="c_food"></label>
-  ${KH.hodowla?`<label class="chk" style="font-weight:600"><input type="checkbox" class="c_hod"> Kot pochodzi z hodowli ${esc(KH.hodowla.nazwa)}</label>`:''}
   ${KH.barf?`<label class="chk" style="font-weight:600"><input type="checkbox" class="c_barf"> BARF hotelu (+${KH.barf} zł za dobę). Własny BARF bez dopłaty.</label>`:''}
   <label>Leki (jakie, jak podawać)<input class="c_meds" placeholder="brak"></label>`;
   $('cats').appendChild(d);const rm=d.querySelector('.rm');if(rm)rm.onclick=()=>{d.remove();upd()}}
 addCat();$('addCat').onclick=()=>{addCat();upd()};
 function upd(){const a=$('from').value,b=$('to').value;if(a)$('to').min=a;$('nights').textContent=a&&b&&dn(b)>dn(a)?nights(dn(b)-dn(a)):'';
-  const p=selPk(),q=p&&KH.wycena&&KH.wycena(p.nazwa,a,b),hod=document.querySelectorAll('.c_hod:checked').length,cats=Math.max(1,document.querySelectorAll('.catbox').length)-hod,barf=[...document.querySelectorAll('.catbox')].filter(d=>d.querySelector('.c_barf:checked')&&!d.querySelector('.c_hod:checked')).length;
-  if(q&&cats>0){const tot=q.suma*cats+(barf?barf*KH.barf*q.noce:0);$('quote').hidden=false;$('quote').innerHTML='Szacunkowy koszt: <b>'+tot+' zł</b>'+(cats>1?' za '+cats+' koty':'')+(hod?' (bez kotów z hodowli '+esc(KH.hodowla.nazwa)+')':'')+'<br><span style="font-weight:400;font-size:14px">'+q.opis.map(([i,r,c])=>c?i+'× '+r+' '+c+' zł':r).join(', ')+(barf?', BARF hotelu':'')+'. Ostateczną kwotę podam w potwierdzeniu.</span>'}else $('quote').hidden=true}
-document.addEventListener('change',e=>{if(e.target.matches('input[name=pk],.c_barf,.c_hod'))upd()});
+  const hod=isHod(),n=a&&b&&dn(b)>dn(a)?dn(b)-dn(a):0,cats=Math.max(1,document.querySelectorAll('.catbox').length),barf=document.querySelectorAll('.c_barf:checked').length;
+  $('pkReq').hidden=hod;
+  let tot=0,det='';
+  if(n&&hod){tot=cats*KH.hodowla.cena*n;det=nights(n)+' × '+KH.hodowla.cena+' zł (kot z hodowli '+esc(KH.hodowla.nazwa)+')'}
+  else{const p=selPk(),q=p&&n&&KH.wycena&&KH.wycena(p.nazwa,a,b);if(q){tot=q.suma*cats;det=q.opis.map(([i,r,c])=>c?i+'× '+r+' '+c+' zł':r).join(', ')}}
+  if(tot){tot+=barf*KH.barf*n;$('quote').hidden=false;$('quote').innerHTML='Szacunkowy koszt: <b>'+tot+' zł</b>'+(cats>1?' za '+cats+' koty':'')+'<br><span style="font-weight:400;font-size:14px">'+det+(barf?', BARF hotelu':'')+'. Ostateczną kwotę podam w potwierdzeniu.</span>'}else $('quote').hidden=true}
+document.addEventListener('change',e=>{if(e.target.matches('input[name=pk],input[name=hod],.c_barf'))upd()});
 $('from').onchange=upd;$('to').onchange=upd;
 const enc=o=>{const u=new TextEncoder().encode(JSON.stringify(o));let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 let link='';
@@ -261,11 +266,12 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('msg').i
   const v=id=>$(id).value.trim(),from=v('from'),to=v('to');
   if(!from||!to)return bad('Wybierz datę przyjazdu i wyjazdu.');
   if(dn(to)<=dn(from))return bad('Data wyjazdu musi być późniejsza niż przyjazdu.');
-  let pk='';if(PK.length){const r=document.querySelector('input[name=pk]:checked');if(!r)return bad('Wybierz pakiet.');pk=PK[+r.value].nazwa}
+  if(KH.hodowla&&!document.querySelector('input[name=hod]:checked'))return bad('Zaznacz, czy kot pochodzi z hodowli '+esc(KH.hodowla.nazwa)+'.');
+  let pk='';if(PK.length){const r=document.querySelector('input[name=pk]:checked');if(!r&&!isHod())return bad('Wybierz pakiet.');if(r)pk=PK[+r.value].nazwa}
   if(!v('owner')||!v('phone'))return bad('Podaj imię, nazwisko i telefon.');
   if(!v('emName')||!v('emPhone'))return bad('Podaj kontakt awaryjny.');
   const cats=[];for(const d of document.querySelectorAll('.catbox')){const q=c=>d.querySelector(c).value.trim(),cs=d.querySelector('input[type=radio]:checked');
-    const c={name:q('.c_name'),age:q('.c_age'),chip:q('.c_chip'),castr:cs?cs.value:'',vacc:q('.c_vacc'),food:q('.c_food'),meds:q('.c_meds'),felv:(d.querySelector('input[name^=felv]:checked')||{}).value||'',giardia:(d.querySelector('input[name^=giar]:checked')||{}).value||'',barf:!!(d.querySelector('.c_barf')||{}).checked,hodowla:!!(d.querySelector('.c_hod')||{}).checked};
+    const c={name:q('.c_name'),age:q('.c_age'),chip:q('.c_chip'),castr:cs?cs.value:'',vacc:q('.c_vacc'),food:q('.c_food'),meds:q('.c_meds'),felv:(d.querySelector('input[name^=felv]:checked')||{}).value||'',giardia:(d.querySelector('input[name^=giar]:checked')||{}).value||'',barf:!!(d.querySelector('.c_barf')||{}).checked,hodowla:isHod()};
     if(c.vacc){const[y,m,dd]=c.vacc.split('-').map(Number);c.vaccTo=new Date(Date.UTC(y+2,m-1,dd)).toISOString().slice(0,10)}
     if(!c.name||!c.age)return bad('Podaj imię i wiek każdego kota.');if(!c.castr)return bad('Zaznacz, czy kot '+esc(c.name)+' jest wykastrowany.');if(!c.felv)return bad('Zaznacz, czy kot '+esc(c.name)+' ma aktualne badanie FeLV/FIV.');if(!c.giardia)return bad('Zaznacz, czy kot '+esc(c.name)+' ma aktualne badanie na pasożyty (giardia).');if(!c.vacc)return bad('Podaj datę ostatniego szczepienia kota '+esc(c.name)+'.');
     if(dn(c.vacc)>dn(from)-21)return bad('Szczepienie kota '+esc(c.name)+' musi być wykonane najpóźniej 21 dni przed przyjazdem.');if(dn(c.vaccTo)<dn(to))return bad('Szczepienie kota '+esc(c.name)+' straci ważność przed końcem pobytu. Prosimy o doszczepienie.');cats.push(c)}
@@ -273,9 +279,9 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('msg').i
   if(!$('ok3').checked)return bad('Potwierdź, że znasz i akceptujesz regulamin hotelu.');if(!$('ok2').checked)return bad('Zaznacz zgodę na przetwarzanie danych.');
   const o={v:1,from,to,pk,owner:v('owner'),phone:v('phone'),email:v('email'),emName:v('emName'),emPhone:v('emPhone'),notes:v('notes'),cats,sent:new Date().toISOString()};
   const L=['🐈 *Zgłoszenie pobytu – '+(KH.hotel||'hotel dla kotów')+'*','','*Termin:* '+fmt(from)+' → '+fmt(to)+' ('+nights(dn(to)-dn(from))+')'];
-  if(pk)L.push('*Pakiet:* '+pk);{const q=pk&&KH.wycena&&KH.wycena(pk,from,to);if(q){const R=cats.filter(c=>!c.hodowla);if(R.length)L.push('Szacunkowo: '+(q.suma*R.length+R.filter(c=>c.barf).length*KH.barf*q.noce)+' zł'+(R.length<cats.length?' (bez kotów z hodowli)':''))}}
+  if(pk)L.push('*Pakiet:* '+pk);{const q=pk&&KH.wycena&&KH.wycena(pk,from,to);{const n=dn(to)-dn(from),bf=cats.filter(c=>c.barf).length*KH.barf*n;if(isHod())L.push('Z hodowli '+KH.hodowla.nazwa+' · szacunkowo: '+(cats.length*KH.hodowla.cena*n+bf)+' zł');else if(q)L.push('Szacunkowo: '+(q.suma*cats.length+bf)+' zł')}}
   L.push('','*Opiekun:* '+o.owner,'Tel: '+o.phone+(o.email?', '+o.email:''),'Kontakt awaryjny: '+o.emName+', '+o.emPhone);
-  cats.forEach(c=>{L.push('','*Kot: '+c.name+'*','Wiek: '+c.age+' · Kastracja: '+c.castr+(c.chip?' · Chip: '+c.chip:''),'Szczepienie: '+c.vacc,'Badanie FeLV/FIV: '+c.felv+' · Pasożyty (giardia): '+c.giardia);if(c.food)L.push('Karma: '+c.food);if(c.barf)L.push('BARF hotelu: tak');if(c.hodowla)L.push('Z hodowli '+KH.hodowla.nazwa);if(c.meds)L.push('Leki: '+c.meds)});
+  cats.forEach(c=>{L.push('','*Kot: '+c.name+'*','Wiek: '+c.age+' · Kastracja: '+c.castr+(c.chip?' · Chip: '+c.chip:''),'Szczepienie: '+c.vacc,'Badanie FeLV/FIV: '+c.felv+' · Pasożyty (giardia): '+c.giardia);if(c.food)L.push('Karma: '+c.food);if(c.barf)L.push('BARF hotelu: tak');if(c.meds)L.push('Leki: '+c.meds)});
   if(o.notes)L.push('','Uwagi: '+o.notes);
   L.push('','✅ Kot zostanie zabezpieczony przed pchłami i ektopasożytami i będzie miał skrócone pazurki.','✅ Akceptuję regulamin hotelu.','','(kod dla aplikacji, nie zmieniaj)','KH1:'+enc(o));
   link='https://wa.me/'+KH.whatsapp+'?text='+encodeURIComponent(L.join('\n'));
