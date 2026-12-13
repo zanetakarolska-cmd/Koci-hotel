@@ -219,7 +219,6 @@ button.send{width:100%;min-height:54px;font-size:18px;margin-top:18px;background
 
   <div class="box">
     <label>Uwagi, pytania<textarea id="notes"></textarea></label>
-    <div id="quote2" class="msg ok" hidden style="margin-top:4px"></div>
     <div class="warn">🐾 <b>Przed przyjazdem kot musi:</b>
       <ul style="margin:6px 0 0;padding-left:20px;font-weight:400">
         <li>mieć skrócone pazurki,</li>
@@ -249,7 +248,7 @@ const MON=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','g
 const fmt=s=>{const d=new Date(dn(s)*DAY);return WD[d.getUTCDay()]+', '+d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()};
 const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce':k+' nocy';
 const KH=window.KH||{pakiety:[],whatsapp:''};
-if(KH.wersja!==33&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}
+if(KH.wersja!==34&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}
 const t=new Date(),today=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())).toISOString().slice(0,10);
 $('from').min=today;$('to').min=today;
 const PK=KH.pakiety||[];{const r=[].concat(KH.rabatKolejnyKot||[]).map(Number).filter(x=>x>0);const e=document.getElementById('promo');if(e&&r.length){e.textContent='🐾 Drugi kot '+r[0]+'% taniej'+(r.length>1?', trzeci i kolejny '+r[1]+'% taniej!':'!');e.hidden=false}}const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),kodVal=()=>(($('kod')||{}).value||'').trim(),kodOk=()=>!!(KH.hodowla&&KH.hodowla.kod)&&!!kodVal()&&normKod(kodVal())===normKod(KH.hodowla.kod),
@@ -301,7 +300,7 @@ function upd(){const a=$('from').value,b=$('to').value;renderCal();if(a)$('to').
   {const ok=kodOk(),m=document.querySelectorAll('.catbox').length>1;document.querySelectorAll('.c_kodW').forEach(w=>w.hidden=!ok||!m)}
   $('pkReq').hidden=allHod();const e=estimate();
   const html=e?'<b>Szacunkowy koszt: '+e.zl(e.tot)+'</b><br><span style="font-weight:400;font-size:14px">'+e.lines.map(esc).join('<br>')+'<br>Ostateczną kwotę podam w potwierdzeniu.</span>':'';
-  ['quote','quote2'].forEach(id=>{$(id).hidden=!e;$(id).innerHTML=html})}
+  $('quote').hidden=!e;$('quote').innerHTML=html}
 document.addEventListener('input',e=>{if(e.target.matches('.c_name'))upd()});
 document.addEventListener('change',e=>{if(e.target.matches('input[name=pk],.c_barf,.c_kodOn'))upd()});
 if(KH.hodowla&&KH.hodowla.kod)$('kodWrap').hidden=false;
