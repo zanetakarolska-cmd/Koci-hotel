@@ -347,6 +347,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 13</p>
 </form></dialog>
 <script src="pakiety.js"></script>
 <script>
@@ -864,7 +865,7 @@ window.addEventListener('storage',e=>{if(e.key===LS){lsLoad();render()}});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 const hadSW=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
 if('serviceWorker' in navigator)window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('sw.js').then(r=>{r.update().catch(()=>{});
+  navigator.serviceWorker.register('sw.js').then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})});
     r.addEventListener('updatefound',()=>{const w=r.installing;if(!w)return;w.addEventListener('statechange',()=>{
       if(w.state==='activated'&&hadSW)banner('Jest nowa wersja aplikacji. <button type="button" onclick="location.reload()" style="min-height:36px;margin-left:6px">Odśwież</button>')})})}).catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const n=new Date(),t=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/DAY;if(t!==TODAY&&!document.querySelector('dialog[open]'))location.reload()}});

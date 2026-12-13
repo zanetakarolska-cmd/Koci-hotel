@@ -1,5 +1,5 @@
 /* Koci hotel: działa offline. Zmień VERSION po każdej aktualizacji plików. */
-const VERSION = 'koci-hotel-v12';
+const VERSION = 'koci-hotel-v13';
 const FILES = [
   './', 'index.html', 'ankieta.html', 'pakiety.js', 'manifest.webmanifest',
   'fonts/fonts.css', 'fonts/fredoka-latin.woff2', 'fonts/fredoka-latin-ext.woff2',
@@ -16,6 +16,17 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  /* Strony: najpierw internet (max 3 s), żeby od razu była najnowsza wersja; bez internetu z pamięci. */
+  if (req.mode === 'navigate') {
+    const page = new URL(req.url).pathname.endsWith('ankieta.html') ? 'ankieta.html' : 'index.html';
+    e.respondWith(caches.open(VERSION).then(async cache => {
+      const net = fetch(req, {cache: 'no-store'}).then(res => { if (res.ok) cache.put(page, res.clone()); return res; });
+      const timeout = new Promise(r => setTimeout(r, 3000));
+      try { const res = await Promise.race([net, timeout]); if (res) return res; } catch (err) {}
+      return (await cache.match(page)) || net;
+    }));
+    return;
+  }
   const key = req.mode === 'navigate' ? 'index.html' : req;
   e.respondWith(caches.open(VERSION).then(async cache => {
     const hit = await cache.match(key, {ignoreSearch: true});
