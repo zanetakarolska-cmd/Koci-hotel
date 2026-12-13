@@ -13,7 +13,7 @@ window.KH = {
       opis: 'Wszystko z Opieki z uwagą oraz indywidualny plan pobytu, łagodna adaptacja i wsparcie behawioralne.' }
   ],
   weekendJakSwieta: false, // true = weekend (pt–nd) w krótkich pobytach po stawce świątecznej
-  /* krótki pobyt nigdy nie kosztuje więcej niż dlugiOd × dlugi */ // pobyty krótsze niż 7 dób: weekend (pt–nd) po stawce świątecznej
+  /* krótki pobyt nigdy nie kosztuje więcej niż dlugiOd × dlugi (liczone automatycznie) */
   barf: 25, // BARF hotelu, zł za dobę
   /* Okresy liczone po cenie "święta / wakacje / ferie" (od – do, włącznie). Dni ustawowo wolne doliczają się same. */
   okresy: [
