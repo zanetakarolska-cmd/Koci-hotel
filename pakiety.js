@@ -5,11 +5,11 @@ window.KH = {
   hotel: 'Hotel dla kotów KocieWakacje.pl',
   whatsapp: '48532361800',
   pakiety: [
-    { nazwa: 'Spokojny pobyt', tydzien: 75, weekend: 85, swieta: 110, dlugi: 70, dlugiOd: 7,
+    { nazwa: 'Spokojny pobyt', tydzien: 85, weekend: 90, swieta: 110, dlugi: 85, dlugiOd: 7,
       opis: 'Własna przestrzeń z dostępem do indywidualnej woliery i antresoli, wzbogacone środowisko, krótki raport dzienny ze zdjęciem.' },
-    { nazwa: 'Opieka z uwagą', tydzien: 90, weekend: 100, swieta: 120, dlugi: 80, dlugiOd: 7,
+    { nazwa: 'Opieka z uwagą', tydzien: 95, weekend: 105, swieta: 125, dlugi: 95, dlugiOd: 7,
       opis: 'Pakiet dla kotów wymagających szczególnej uwagi lub opieki (np. podawanie leków, koty starsze, po zabiegach lub bardziej wrażliwe).' },
-    { nazwa: 'Opieka indywidualna', tydzien: 105, weekend: 115, swieta: 135, dlugi: 100, dlugiOd: 7,
+    { nazwa: 'Opieka indywidualna', tydzien: 110, weekend: 120, swieta: 140, dlugi: 110, dlugiOd: 7,
       opis: 'Wszystko z Opieki z uwagą oraz indywidualny plan pobytu, łagodna adaptacja i wsparcie behawioralne.' }
   ],
   weekendJakSwieta: false, // true = weekend (pt–nd) w krótkich pobytach po stawce świątecznej
