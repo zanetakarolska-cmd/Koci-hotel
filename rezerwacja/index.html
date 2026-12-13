@@ -156,6 +156,7 @@ main{max-width:640px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15px;margin-top:14px}
 .chk input{width:24px;height:24px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--acc)}
 .radio{display:flex;gap:16px;margin-top:6px;font-weight:400}.radio label{display:flex;gap:6px;align-items:center;margin:0;font-weight:600}.radio input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--acc)}
+.pkNote{font-size:14px;color:var(--mute);margin:6px 0 0}
 .promo{margin-top:14px;padding:10px 14px;border-radius:12px;background:light-dark(#f7ecf4,#3a2233);font-weight:700}.promo[hidden]{display:none}
 .c_kodInfo{display:block;margin:-6px 0 10px;font-weight:700;color:var(--mute)}.c_kodInfo[hidden]{display:none}
 .pk{display:block;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:400;cursor:pointer}
@@ -239,7 +240,8 @@ const t=new Date(),today=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDat
 $('from').min=today;$('to').min=today;
 const PK=KH.pakiety||[];{const r=[].concat(KH.rabatKolejnyKot||[]).map(Number).filter(x=>x>0);const e=document.getElementById('promo');if(e&&r.length){e.textContent='🐾 Drugi kot '+r[0]+'% taniej'+(r.length>1?', trzeci i kolejny '+r[1]+'% taniej!':'!');e.hidden=false}}const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),catKod=d=>((d.querySelector('.c_kod')||{}).value||'').trim(),catHod=d=>!!(KH.hodowla&&KH.hodowla.kod)&&normKod(catKod(d))===normKod(KH.hodowla.kod);
 const allHod=()=>{const B=[...document.querySelectorAll('.catbox')];return B.length>0&&B.every(catHod)};const selPk=()=>{const r=document.querySelector('input[name=pk]:checked');return r?PK[+r.value]:null};
-if(PK.length){$('pkWrap').hidden=false;$('pkList').innerHTML=PK.map((p,i)=>`<label class="pk"><input type="radio" name="pk" value="${i}"><b>${esc(p.nazwa)}</b><span>${KH.weekendJakSwieta?`${p.tydzien} zł dni powszednie (pn–czw) · ${p.swieta} zł weekendy (pt–nd), święta, ferie, wakacje`:`${p.tydzien} zł dni powszednie · ${p.weekend} zł weekend (pt–nd) · ${p.swieta} zł święta, wakacje, ferie`} · ${p.dlugi} zł/doba przy pobycie ${p.dlugiOd||7}+ dób</span>${p.opis?'<span>'+esc(p.opis)+'</span>':''}</label>`).join('')}
+if(PK.length){$('pkWrap').hidden=false;$('pkList').innerHTML=PK.map((p,i)=>`<label class="pk"><input type="radio" name="pk" value="${i}"><b>${esc(p.nazwa)}</b><span>${KH.weekendJakSwieta?`${p.tydzien} zł dni powszednie (pn–czw) · ${p.swieta} zł weekendy (pt–nd), święta, ferie, wakacje`:`${p.tydzien} zł dni powszednie · ${p.weekend} zł weekend (pt–nd) · ${p.swieta} zł święta, ferie, wakacje`} · ${p.dlugi} zł/doba przy pobycie ${p.dlugiOd||7}+ dób</span>${p.opis?'<span>'+esc(p.opis)+'</span>':''}</label>`).join('');
+  if(KH.swietaZawszeOpis)$('pkList').insertAdjacentHTML('beforeend','<p class="pkNote">Stawka świąteczna obowiązuje zawsze, także przy pobycie 7+ dób: '+esc(KH.swietaZawszeOpis)+'.</p>')}
 let n=0;
 function addCat(){n++;const d=document.createElement('div');d.className='catbox';d.innerHTML=`
   ${n>1?'<h3 style="font-family:Fredoka;font-weight:600;margin:10px 0 0">Kot '+n+' <button type="button" class="rm" style="min-height:32px;padding:0 10px;float:right">Usuń</button></h3>':''}

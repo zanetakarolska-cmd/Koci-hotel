@@ -1,5 +1,5 @@
 /* Koci hotel: działa offline. Zmień VERSION po każdej aktualizacji plików. */
-const VERSION = 'koci-hotel-v27';
+const VERSION = 'koci-hotel-v28';
 const FILES = [
   './', 'index.html', 'ankieta.html', 'rezerwacja/index.html', 'pakiety.js', 'manifest.webmanifest',
   'fonts/fonts.css', 'fonts/fredoka-latin.woff2', 'fonts/fredoka-latin-ext.woff2',
