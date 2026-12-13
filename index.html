@@ -699,8 +699,23 @@ function renderStats(){
   <div class="card"><h3>Najbardziej obłożone dni</h3><p class="sub">${esc(label)}</p>${top.length?`<table class="tbl"><tr><th>Dzień</th><th>Zajęte</th><th></th></tr>${top.map(([d,o])=>`<tr><td>${WD[ymd(d)[3]]}, ${fmtY(d)}</td><td class="r">${o}/${N}</td><td style="width:40%"><div class="meter"><i style="width:${Math.min(100,o/N*100)}%"></i></div></td></tr>`).join('')}</table>`:'<p class="hint">Brak pobytów w tym okresie.</p>'}
     ${topW.length?`<details class="more"><summary>Najbardziej obłożone tygodnie</summary><table class="tbl">${topW.map(([w,o])=>`<tr><td>${fmt(w)} – ${fmtY(w+6)}</td><td class="r">${pct(o)}</td></tr>`).join('')}</table></details>`:''}</div>
   <div class="card"><h3>Najczęstsi goście</h3><p class="sub">${esc(label)}</p>${topCats.length?`<table class="tbl"><tr><th>Kot</th><th class="r">Noce</th><th class="r">Pobyty</th><th class="r">Kwota</th></tr>${topCats.map(x=>`<tr><td><a href="#" data-cat="${esc(x.c.id)}">${esc(x.c.name)}</a><div class="sample">${esc(x.c.owner)}</div></td><td class="r">${x.n}</td><td class="r">${x.s}</td><td class="r">${zl(x.r)}</td></tr>`).join('')}</table>`:'<p class="hint">Brak pobytów w tym okresie.</p>'}</div>
+  ${cmpCard(a0,a1,label)}
   <div class="card"><h3>Co przed nami</h3><p class="sub">Już zarezerwowane, licząc od dziś.</p><table class="tbl"><tr><th>Okres</th><th class="r">Obłożenie</th><th class="r">Kwota</th></tr>${fw.map(([k,o,r])=>`<tr><td>najbliższe ${k} dni</td><td class="r">${pct(o)}</td><td class="r">${zl(r)}</td></tr>`).join('')}</table></div>`;
 }
+let cmpPkg='';
+function cmpCard(a0,a1,label){if(!PKG.length)return'';
+  if(!cmpPkg)cmpPkg=PKG[0].nazwa;
+  const L=B.filter(b=>dn(b.from)>=a0&&dn(b.from)<a1&&num(b.price)>0).sort((x,y)=>dn(x.from)-dn(y.from));
+  const sel=`<select id="cmpSel" style="min-height:40px;border:1.5px solid var(--line);border-radius:12px;padding:0 8px;background:var(--card)">${PKG.map(x=>`<option${x.nazwa===cmpPkg?' selected':''}>${esc(x.nazwa)}</option>`).join('')}</select>`;
+  let head=`<div class="card"><h3>Twoja stawka a cennik</h3><p class="sub">${esc(label)}: ile wyszłoby za pobyty ze stałą ceną za noc, gdyby liczyć je według cennika pakietu ${sel}<br>Rabaty i dopłaty pomijam, porównuję same doby.</p>`;
+  if(!L.length)return head+'<p class="hint">Brak pobytów ze stałą ceną za noc w tym okresie.</p></div>';
+  let sa=0,sb=0;const rows=L.map(b=>{const k=calc(b),q=pkgQuote(b.pkg&&PKG.find(x=>x.nazwa===b.pkg)?b.pkg:cmpPkg,b.from,b.to);if(!q)return'';sa+=k.base;sb+=q.suma;const d=q.suma-k.base;
+    return `<tr><td>${esc(b.cat)}<div class="sample">${fmt(dn(b.from))} – ${fmt(dn(b.to))} · ${nights(k.n)} po ${zl(k.price)}</div><div class="sample">${esc(quoteNote(q))}</div></td><td class="r">${zl(k.base)}</td><td class="r">${zl(q.suma)}</td><td class="r" style="font-weight:700;color:${d>0?'var(--bad)':d<0?'var(--ok)':'inherit'}">${d>0?'+':''}${zl(d)}</td></tr>`}).join('');
+  const D=sb-sa;
+  return head+`<table class="tbl"><tr><th>Pobyt</th><th class="r">Twoja stawka</th><th class="r">Cennik</th><th class="r">Różnica</th></tr>${rows}
+   <tr><td><b>Razem</b></td><td class="r"><b>${zl(sa)}</b></td><td class="r"><b>${zl(sb)}</b></td><td class="r"><b>${D>0?'+':''}${zl(D)}</b></td></tr></table>
+   <div class="tip">${D>0?'💡 Według cennika zarobiłabyś o <b>'+zl(D)+'</b> więcej.':D<0?'💡 Twoja stawka dała o <b>'+zl(-D)+'</b> więcej niż cennik.':'💡 Wychodzi tyle samo.'}</div></div>`}
+$('statOut').addEventListener('change',e=>{if(e.target.id==='cmpSel'){cmpPkg=e.target.value;renderStats()}});
 $('sPer').onchange=renderStats;['sFrom','sTo'].forEach(id=>$(id).addEventListener('change',renderStats));
 $('statOut').addEventListener('click',e=>{const c=e.target.closest('.chart .c');if(c){const on=c.classList.contains('on');c.parentNode.querySelectorAll('.c').forEach(x=>x.classList.remove('on'));if(!on)c.classList.add('on');return}
   const a=e.target.closest('a[data-cat]');if(a){e.preventDefault();openCat(C.find(x=>x.id===a.dataset.cat))}});
