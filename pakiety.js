@@ -8,9 +8,9 @@ window.KH = {
     { nazwa: 'Spokojny pobyt', tydzien: 85, weekend: 90, swieta: 110, dlugi: 85, dlugiOd: 7,
       opis: 'Własna przestrzeń z dostępem do indywidualnej woliery i antresoli, wzbogacone środowisko, krótki raport dzienny ze zdjęciem.' },
     { nazwa: 'Opieka z uwagą', tydzien: 95, weekend: 105, swieta: 125, dlugi: 95, dlugiOd: 7,
-      opis: 'Pakiet dla kotów wymagających szczególnej uwagi lub opieki (np. podawanie leków, koty starsze, po zabiegach lub bardziej wrażliwe).' },
+      opis: 'Wszystko ze Spokojnego pobytu, a do tego więcej indywidualnej uwagi: dodatkowy czas z opiekunem, spacery w szelkach (dla chętnych kotów) i zabawy edukacyjne.' },
     { nazwa: 'Opieka indywidualna', tydzien: 110, weekend: 120, swieta: 140, dlugi: 110, dlugiOd: 7,
-      opis: 'Wszystko z Opieki z uwagą oraz indywidualny plan pobytu, łagodna adaptacja i wsparcie behawioralne.' }
+      opis: 'Dla kotów wymagających szczególnej opieki: podawanie leków, opieka po chorobie lub zabiegu, koty starsze, przewlekle chore i bardzo wrażliwe. Indywidualny plan pobytu, łagodna adaptacja i codzienna obserwacja samopoczucia kota.' }
   ],
   weekendJakSwieta: false, // true = weekend (pt–nd) w krótkich pobytach po stawce świątecznej
   /* krótki pobyt kosztuje zawsze trochę mniej niż 7 dób: każda doba krócej = co najmniej o tyle zł taniej */
