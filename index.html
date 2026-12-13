@@ -347,7 +347,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 14</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 15</p>
 </form></dialog>
 <script src="pakiety.js"></script>
 <script>
@@ -828,14 +828,15 @@ function renderReqs(){
     return `<div class="req"><h3>${esc(o.owner)}</h3>
     <div><b>${fmtW(a)} → ${fmtW(z)}</b> (${nights(z-a)})${o.pk?' · pakiet '+esc(o.pk):''}</div>
     <div>📞 ${esc(o.phone)}${o.email?' · '+esc(o.email):''}<br>🆘 ${esc(o.emName)}, ${esc(o.emPhone)}</div>
-    <ul>${o.cats.map(c=>`<li><b>${esc(c.name)}</b>, ${esc(c.age)} l., kastracja: ${esc(c.castr)}${c.chip?', chip '+esc(c.chip):''}${c.food?'<br>🍽 '+esc(c.food):''}${c.meds?'<br>💊 '+esc(c.meds):''}${c.barf?'<br>🥩 BARF hotelu':''}${c.hodowla?'<br>🏠 z hodowli '+esc(KH.hodowla?.nazwa||''):''}${c.vacc?'<br>💉 szczepienie: '+esc(c.vacc):''}</li>`).join('')}</ul>
+    <ul>${o.cats.map(c=>`<li><b>${esc(c.name)}</b>, ${esc(c.age)} l., kastracja: ${esc(c.castr)}${c.chip?', chip '+esc(c.chip):''}${c.food?'<br>🍽 '+esc(c.food):''}${c.meds?'<br>💊 '+esc(c.meds):''}${c.barf?'<br>🥩 BARF hotelu':''}${c.hodowla?'<br>🏠 z hodowli '+esc(KH.hodowla?.nazwa||''):''}${c.vacc?'<br>💉 szczepienie: '+esc(c.vacc):''}${c.felv?'<br>🧪 FeLV/FIV: '+esc(c.felv)+' · giardia: '+esc(c.giardia||'?'):''}</li>`).join('')}</ul>
     ${o.notes?'<div>📝 '+esc(o.notes)+'</div>':''}
     <div class="msg ${enough?'ok':'bad'}">${enough?'Wolne miejsca w tym terminie: '+fr.length+' z '+N+'.':'Za mało wolnych miejsc: '+fr.length+', a kotów: '+o.cats.length+'.'}</div>
     <div class="acts" style="justify-content:flex-start"><button type="button" class="pri" data-acc="${i}"${enough?'':' disabled'}>✓ Akceptuj</button><button type="button" data-rej="${i}">Odrzuć</button></div></div>`}).join('')}
 function acceptReq(i){const o=P[i],made=[],y=ymd(TODAY)[0];const pk=PKG.find(x=>x.nazwa===o.pk);
   if(freePlaces(o.from,o.to).length<o.cats.length){renderReqs();return}
   for(const rc of o.cats){const cat=ensureCat(rc.name,o.owner,o.phone);
-    Object.assign(cat,{phone:cat.phone||o.phone,email:o.email||cat.email||'',emerg:(o.emName+' '+o.emPhone).trim()||cat.emerg||'',chip:rc.chip||cat.chip||'',vacc:rc.vaccTo||cat.vacc||'',castr:rc.castr||cat.castr||'',food:rc.food||cat.food||'',meds:rc.meds||cat.meds||''});
+    const tests=(rc.felv?'FeLV/FIV: '+rc.felv+', giardia: '+(rc.giardia||'?')+' ('+ds(TODAY)+')':'');
+    Object.assign(cat,{notes:tests&&!(cat.notes||'').includes(tests)?((cat.notes?cat.notes+'\n':'')+tests):cat.notes,phone:cat.phone||o.phone,email:o.email||cat.email||'',emerg:(o.emName+' '+o.emPhone).trim()||cat.emerg||'',chip:rc.chip||cat.chip||'',vacc:rc.vaccTo||cat.vacc||'',castr:rc.castr||cat.castr||'',food:rc.food||cat.food||'',meds:rc.meds||cat.meds||''});
     if(rc.hodowla&&KH.hodowla)cat.hodowla=true;
     const age=num(rc.age);if(age>0&&age<40&&!cat.born)cat.born=y-Math.floor(age);
     const b={id:uid('r'),catId:cat.id,cat:cat.name,owner:cat.owner,phone:o.phone,from:o.from,to:o.to,place:freePlaces(o.from,o.to)[0],notes:o.notes||'',pkg:o.pk||'',
