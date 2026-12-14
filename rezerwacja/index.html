@@ -249,7 +249,8 @@ const MON=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','g
 const fmt=s=>{const d=new Date(dn(s)*DAY);return WD[d.getUTCDay()]+', '+d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()};
 const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce':k+' nocy';
 const KH=window.KH||{pakiety:[],whatsapp:''};
-if(KH.wersja!==36&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}
+const EMB=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+if(KH.wersja!==37&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}
 const t=new Date(),today=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())).toISOString().slice(0,10);
 $('from').min=today;$('to').min=today;
 const PK=KH.pakiety||[];{const r=[].concat(KH.rabatKolejnyKot||[]).map(Number).filter(x=>x>0);const e=document.getElementById('promo');if(e&&r.length){e.textContent='🐾 Drugi kot '+r[0]+'% taniej'+(r.length>1?', trzeci i kolejny '+r[1]+'% taniej!':'!');e.hidden=false}}const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),kodVal=()=>(($('kod')||{}).value||'').trim(),kodOk=()=>!!(KH.hodowla&&KH.hodowla.kod)&&!!kodVal()&&normKod(kodVal())===normKod(KH.hodowla.kod),
@@ -338,8 +339,13 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('msg').i
   L.push('','Pchły, ektopasożyty i pazurki: potwierdzone','Regulamin: zaakceptowany');
   const via=(e.submitter&&e.submitter.dataset.via)||'wa',txt=L.join('\n');
   link=via==='sms'?'sms:+'+KH.whatsapp+(/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(txt.replace(/\*/g,'')):'https://wa.me/'+KH.whatsapp+'?text='+encodeURIComponent(txt);
-  $('msg').innerHTML='';window.__lastLink=link;location.href=link;setTimeout(()=>{$('f').hidden=true;$('done').hidden=false;window.scrollTo(0,0)},600)});
-$('again').onclick=e=>{e.preventDefault();if(link)location.href=link};
+  $('msg').innerHTML='';window.__lastLink=link;go(link);setTimeout(()=>{$('f').hidden=true;$('done').hidden=false;window.scrollTo(0,0);toParent({kociWakacjeTop:1})},600)});
+$('again').onclick=e=>{e.preventDefault();if(link)go(link)};
+/* ankieta osadzona na stronie (iframe): wiadomość otwiera się poza ramką, a strona dopasowuje wysokość ramki */
+function go(u){if(!EMB){location.href=u;return}const a=document.createElement('a');a.href=u;a.target=u.startsWith('sms:')?'_top':'_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function toParent(m){if(EMB)try{parent.postMessage(m,'*')}catch(e){}}
+{let last=0;const send=()=>{const m=document.querySelector('main'),h=Math.ceil((m?m.getBoundingClientRect().bottom+window.scrollY:document.body.scrollHeight)+32);if(Math.abs(h-last)>2){last=h;toParent({kociWakacjeH:h})}};
+  if(EMB){document.documentElement.classList.add('emb');addEventListener('load',send);addEventListener('resize',send);if(window.ResizeObserver)new ResizeObserver(send).observe(document.body);setInterval(send,1000);send()}}
 }
 </script>
 </body>
