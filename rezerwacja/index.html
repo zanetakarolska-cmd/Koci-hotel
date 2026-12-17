@@ -190,7 +190,9 @@ button.send{width:100%;min-height:54px;font-size:18px;margin-top:18px;background
       <label>Wyjazd *<input type="date" id="to" required></label>
     </div>
     <div id="nights" class="sample" style="margin-top:6px"></div>
-    <label style="margin-top:10px">O której godzinie przywieziesz kota? *<select id="arrT"><option value="">wybierz godzinę</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option></select></label>
+    <label style="margin-top:10px">O której godzinie przywieziesz kota? *<select id="arrT"><option value="">wybierz godzinę</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option value="inna">inna godzina</option></select></label>
+    <label id="arrOW" hidden>Podaj swoją godzinę *<input type="time" id="arrO" step="900"></label>
+    <p id="arrOI" class="sample" hidden>Godzinę poza 15:00–20:00 potwierdzę w odpowiedzi.</p>
     <div id="cal" class="cal" aria-label="Kalendarz"></div>
     <div id="pkWrap" hidden><label style="margin-bottom:0">Pakiet <span id="pkReq">*</span></label><div id="pkList"></div></div>
     <div id="quote" class="msg ok" hidden></div>
@@ -250,7 +252,7 @@ const fmt=s=>{const d=new Date(dn(s)*DAY);return WD[d.getUTCDay()]+', '+d.getUTC
 const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce':k+' nocy';
 const KH=window.KH||{pakiety:[],whatsapp:''};
 const EMB=(()=>{try{return window.top!==window.self}catch(e){return true}})();
-if(KH.wersja!==42&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}
+if(KH.wersja!==43&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}
 const t=new Date(),today=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())).toISOString().slice(0,10);
 $('from').min=today;$('to').min=today;
 const PK=KH.pakiety||[];{const r=[].concat(KH.rabatKolejnyKot||[]).map(Number).filter(x=>x>0);const e=document.getElementById('promo');if(e&&r.length){e.textContent='🐾 Drugi kot '+r[0]+'% taniej'+(r.length>1?', trzeci i kolejny '+r[1]+'% taniej!':'!');e.hidden=false}}const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),kodVal=()=>(($('kod')||{}).value||'').trim(),kodOk=()=>!!(KH.hodowla&&KH.hodowla.kod)&&!!kodVal()&&normKod(kodVal())===normKod(KH.hodowla.kod),
@@ -298,6 +300,7 @@ $('cal').addEventListener('click',e=>{const nv=e.target.closest('[data-nav]');if
   if(a===null||z!==null||d<=a){$('from').value=iso(d);$('to').value=''}else $('to').value=iso(d);
   $('from').dispatchEvent(new Event('change',{bubbles:true}));$('to').dispatchEvent(new Event('change',{bubbles:true}));upd()});
 renderCal();
+$('arrT').addEventListener('change',()=>{const o=$('arrT').value==='inna';$('arrOW').hidden=!o;$('arrOI').hidden=!o;if(o)$('arrO').focus()});
 function upd(){const a=$('from').value,b=$('to').value;renderCal();if(a)$('to').min=a;$('nights').textContent=a&&b&&dn(b)>dn(a)?nights(dn(b)-dn(a)):'';
   {const ok=kodOk(),m=document.querySelectorAll('.catbox').length>1;document.querySelectorAll('.c_kodW').forEach(w=>w.hidden=!ok||!m)}
   $('pkReq').hidden=allHod();const e=estimate();
@@ -317,6 +320,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('msg').i
   if(!from||!to)return bad('Wybierz datę przyjazdu i wyjazdu.');
   if(dn(to)<=dn(from))return bad('Data wyjazdu musi być późniejsza niż przyjazdu.');
   if(!v('arrT'))return bad('Wybierz godzinę przywiezienia kota.');
+  const arrT=v('arrT')==='inna'?v('arrO'):v('arrT');if(!arrT)return bad('Wpisz godzinę przywiezienia kota.');
   let pk='';if(PK.length){const r=document.querySelector('input[name=pk]:checked');if(!r&&!allHod())return bad('Wybierz pakiet.');if(r)pk=PK[+r.value].nazwa}
   if(!v('owner')||!v('phone'))return bad('Podaj imię, nazwisko i telefon.');
   if(!v('emName')||!v('emPhone'))return bad('Podaj kontakt awaryjny.');
@@ -330,7 +334,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const bad=t=>{$('msg').i
   if(!$('ok3').checked)return bad('Potwierdź, że znasz i akceptujesz regulamin hotelu.');if(!$('ok2').checked)return bad('Zaznacz zgodę na przetwarzanie danych.');
   const o={v:1,from,to,pk,owner:v('owner'),phone:v('phone'),email:v('email'),emName:v('emName'),emPhone:v('emPhone'),notes:v('notes'),cats,sent:new Date().toISOString()};
   const n=dn(to)-dn(from),pl=x=>{const[y,m,d]=x.split('-');return d+'.'+m+'.'+y},wdn=x=>WD[new Date(dn(x)*DAY).getUTCDay()];
-  const L=['🐈 *ZGŁOSZENIE POBYTU*',(KH.hotel||'Hotel dla kotów'),'','*Przyjazd:* '+wdn(from)+' '+pl(from)+', godz. '+v('arrT'),'*Wyjazd:* '+wdn(to)+' '+pl(to)+' ('+n+(n===1?' doba':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?' doby':' dób')+')'];
+  const L=['🐈 *ZGŁOSZENIE POBYTU*',(KH.hotel||'Hotel dla kotów'),'','*Przyjazd:* '+wdn(from)+' '+pl(from)+', godz. '+arrT+(v('arrT')==='inna'?' (inna godzina)':''),'*Wyjazd:* '+wdn(to)+' '+pl(to)+' ('+n+(n===1?' doba':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?' doby':' dób')+')'];
   if(pk)L.push('*Pakiet:* '+pk);
   {const e=estimate();if(e)L.push('*Szacunkowo:* '+e.zl(e.tot)+' (płatne w dniu przyjęcia kota)')}
   L.push('','*Opiekun:* '+o.owner,'*Telefon:* '+o.phone);if(o.email)L.push('*E-mail:* '+o.email);L.push('*Kontakt awaryjny:* '+o.emName+', '+o.emPhone);
