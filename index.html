@@ -6,7 +6,7 @@
 <title>KocieWakacje.pl – rezerwacje</title>
 <meta name="description" content="Kalendarz rezerwacji hotelu dla kotów. Działa bez internetu.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#d4efe0">
+<meta name="theme-color" content="#bfe6d1">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,9 +21,9 @@
    COLOUR and TYPE: morela jako pasmo nagłówka, głęboka śliwka jako akcent, biel; Fredoka + Nunito
    LAYOUT: nagłówek z dzisiejszym podsumowaniem, oś czasu, lista pobytów; na telefonie wszystko w jednej kolumnie */
 :root{color-scheme:light;
---bg:#fdfaf4;--card:#ffffff;--ink:#3b3442;--mute:#857b8c;
---line:#efe7ef;--band:#d4efe0;--bandink:#2f4a3f;
---acc:#8f74cf;--accink:#fff;--weekend:#f8f5fc;--today:#ffe8da;--bad:#c2453b;--ok:#3d8a60}
+--bg:#fbf7ef;--card:#ffffff;--ink:#1f1a26;--mute:#4f4659;
+--line:#d6cbe0;--band:#bfe6d1;--bandink:#173326;
+--acc:#6a4cc0;--accink:#fff;--weekend:#f3eefb;--today:#ffdcc6;--bad:#b3261e;--ok:#2a7a4f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
@@ -62,7 +62,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .item .who b{font-size:17px}.item .who div{color:var(--mute);font-size:14px}
 .item .when{text-align:right;font-weight:700;white-space:nowrap}.item .when div{font-weight:400;color:var(--mute);font-size:14px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tabs button[aria-pressed=true]{background:#e7defa;color:#4a3a7a;border-color:#cbbcf0}
+.tabs button[aria-pressed=true]{background:#dcd0f7;color:#33226b;border-color:#a993e3}
 .empty{padding:26px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:14px}
 dialog{border:0;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:92vh;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(30,15,10,.45)}
@@ -87,7 +87,7 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 .view[hidden]{display:none}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
 .seg button{border:0;border-radius:0;min-height:40px;padding:0 12px;font-size:15px}
-.seg button[aria-pressed=true]{background:#e7defa;color:#4a3a7a}
+.seg button[aria-pressed=true]{background:#dcd0f7;color:#33226b}
 .money{font-variant-numeric:tabular-nums}
 .pay{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
 .pay.ok{background:#e8f6ee;color:var(--ok)}.pay.part{background:#fff7df;color:#8a6a10}.pay.no{background:#fdeceb;color:var(--bad)}
@@ -347,10 +347,10 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 38</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 39</p>
 </form></dialog>
 <script src="pakiety.js"></script>
-<script>if((window.KH||{}).wersja!==38&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
+<script>if((window.KH||{}).wersja!==39&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
 <script>
 {
 const $=id=>document.getElementById(id);
