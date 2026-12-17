@@ -21,10 +21,11 @@
    COLOUR and TYPE: morela jako pasmo nagłówka, głęboka śliwka jako akcent, biel; Fredoka + Nunito
    LAYOUT: nagłówek z dzisiejszym podsumowaniem, oś czasu, lista pobytów; na telefonie wszystko w jednej kolumnie */
 :root{color-scheme:light;
---bg:#fbf7ef;--card:#ffffff;--ink:#1f1a26;--mute:#4f4659;
+--bg:#eceaf0;--card:#ffffff;--ink:#1f1a26;--mute:#4f4659;
 --line:#d6cbe0;--band:#bfe6d1;--bandink:#173326;
 --acc:#6a4cc0;--accink:#fff;--weekend:#f3eefb;--today:#ffdcc6;--bad:#b3261e;--ok:#2a7a4f}
 *{box-sizing:border-box;min-width:0}
+.editHint{margin-top:4px;font-weight:700;color:var(--acc);font-size:14px}.editLink{font-weight:700;color:var(--acc)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:clamp(28px,4.5vw,42px)}h2{font-size:22px}
@@ -347,10 +348,10 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 39</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 40</p>
 </form></dialog>
 <script src="pakiety.js"></script>
-<script>if((window.KH||{}).wersja!==39&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
+<script>if((window.KH||{}).wersja!==40&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -473,7 +474,7 @@ function renderList(){
   const html=L.map(b=>{const a=dn(b.from),z=dn(b.to),here=a<=TODAY&&TODAY<z,k=calc(b);if(k.priced&&k.due>0)sumDue+=k.due;
     return `<button class="item" data-id="${esc(b.id)}"><span class="dot" style="background:${col(b.catId||b.cat+b.owner)}"></span>
     <span class="who"><b>${esc(b.cat)}</b>${here?' · <span style="color:var(--ok);font-weight:700">jest u nas</span>':''}${payState(b)}<div>${esc(b.owner)}${b.phone?' · '+esc(b.phone):''}</div>${b.notes?'<div>'+esc(b.notes)+'</div>':''}</span>
-    <span class="when">Miejsce ${esc(b.place)}<div>${fmt(a)} – ${fmt(z)} · ${nights(z-a)}</div>${k.priced?'<div class="money">'+zl(k.total)+'</div>':''}</span></button>`}).join('');
+    <span class="when">Miejsce ${esc(b.place)}<div>${fmt(a)} – ${fmt(z)} · ${nights(z-a)}</div>${k.priced?'<div class="money">'+zl(k.total)+'</div>':''}<div class="editHint">✏️ Zmień</div></span></button>`}).join('');
   $('list').innerHTML=(filter==='unpaid'?`<div class="msg bad" style="margin:0 0 10px">Razem do zapłaty: ${zl(sumDue)}</div>`:'')+html;
 }
 
@@ -497,7 +498,7 @@ function renderMonth(){
   renderDay();
 }
 function renderDay(){const d=selDay,L=onDay(d),A=B.filter(b=>dn(b.from)===d),Z=B.filter(b=>dn(b.to)===d);
-  const li=b=>`<li><a href="#" data-id="${esc(b.id)}"><b>${esc(b.cat)}</b></a> (${esc(b.owner)}), miejsce ${b.place}${catOf(b)?.meds?' · 💊 '+esc(catOf(b).meds):''}${catOf(b)?.food?' · 🍽 '+esc(catOf(b).food):''}</li>`;
+  const li=b=>`<li><a href="#" data-id="${esc(b.id)}" class="editLink">✏️ <b>${esc(b.cat)}</b> · zmień</a> (${esc(b.owner)}), miejsce ${b.place}${catOf(b)?.meds?' · 💊 '+esc(catOf(b).meds):''}${catOf(b)?.food?' · 🍽 '+esc(catOf(b).food):''}</li>`;
   $('dayInfo').innerHTML=`<h3>${WDL[ymd(d)[3]]}, ${fmtY(d)}</h3>
    <div><b>${L.length}/${N}</b> zajęte, wolnych miejsc: <b>${Math.max(0,N-L.length)}</b></div>
    ${A.length?'<div style="margin-top:8px"><b>Przyjazdy</b><ul>'+A.map(li).join('')+'</ul></div>':''}

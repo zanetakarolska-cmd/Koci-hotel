@@ -22,7 +22,7 @@
    COLOUR and TYPE: morela jako pasmo nagłówka, głęboka śliwka jako akcent, biel; Fredoka + Nunito
    LAYOUT: nagłówek z dzisiejszym podsumowaniem, oś czasu, lista pobytów; na telefonie wszystko w jednej kolumnie */
 :root{color-scheme:light;
---bg:#fbf7ef;--card:#ffffff;--ink:#1f1a26;--mute:#4f4659;
+--bg:#eceaf0;--card:#ffffff;--ink:#1f1a26;--mute:#4f4659;
 --line:#d6cbe0;--band:#bfe6d1;--bandink:#173326;
 --acc:#6a4cc0;--accink:#fff;--weekend:#f3eefb;--today:#ffdcc6;--bad:#b3261e;--ok:#2a7a4f}
 *{box-sizing:border-box;min-width:0}
@@ -249,7 +249,7 @@ const fmt=s=>{const d=new Date(dn(s)*DAY);return WD[d.getUTCDay()]+', '+d.getUTC
 const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce':k+' nocy';
 const KH=window.KH||{pakiety:[],whatsapp:''};
 const EMB=(()=>{try{return window.top!==window.self}catch(e){return true}})();
-if(KH.wersja!==39&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}
+if(KH.wersja!==40&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}
 const t=new Date(),today=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())).toISOString().slice(0,10);
 $('from').min=today;$('to').min=today;
 const PK=KH.pakiety||[];{const r=[].concat(KH.rabatKolejnyKot||[]).map(Number).filter(x=>x>0);const e=document.getElementById('promo');if(e&&r.length){e.textContent='🐾 Drugi kot '+r[0]+'% taniej'+(r.length>1?', trzeci i kolejny '+r[1]+'% taniej!':'!');e.hidden=false}}const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),kodVal=()=>(($('kod')||{}).value||'').trim(),kodOk=()=>!!(KH.hodowla&&KH.hodowla.kod)&&!!kodVal()&&normKod(kodVal())===normKod(KH.hodowla.kod),
