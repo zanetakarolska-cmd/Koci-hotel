@@ -2,7 +2,7 @@
    Zmieniaj tylko wartości. Ceny w zł za dobę.
    tydzien = dni powszednie, weekend = pt–nd, swieta = święta / wakacje / ferie, dlugi = pobyt od 'dlugiOd' dób (cała doba po tej cenie). */
 window.KH = {
-  wersja: 44, // zmieniaj razem z wersją aplikacji
+  wersja: 45, // zmieniaj razem z wersją aplikacji
   hotel: 'Hotel dla kotów KocieWakacje.pl',
   whatsapp: '48532361800',
   pakiety: [
@@ -16,7 +16,7 @@ window.KH = {
   weekendJakSwieta: false, // true = weekend (pt–nd) w krótkich pobytach po stawce świątecznej
   /* krótki pobyt kosztuje zawsze trochę mniej niż 7 dób: każda doba krócej = co najmniej o tyle zł taniej */
   taniejZaDobe: 10,
-  hodowla: { nazwa: 'SmigiBri', kod: 'SmigiBri', cena: 70 }, // koty z mojej hodowli (klient wpisuje kod rabatowy w ankiecie): stała cena za dobę, bez względu na długość i terminy
+  hodowla: { nazwa: 'SmigiBri', kod: 'SmigiBri', cena: 70, kod2: 'SmigiBri2', cena2: 60 }, // kod2: pierwszy kot 'cena', drugi i kolejny 'cena2' za dobę // koty z mojej hodowli (klient wpisuje kod rabatowy w ankiecie): stała cena za dobę, bez względu na długość i terminy
   rabatKolejnyKot: [30, 40], // % rabatu: [drugi kot, trzeci i kolejny] w tym samym zgłoszeniu
   barf: 25, // BARF hotelu, zł za dobę
   /* STAWKA ŚWIĄTECZNA ZAWSZE (także przy pobycie 7+ dób). Te dni liczą się same co roku:

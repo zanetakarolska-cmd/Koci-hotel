@@ -252,10 +252,10 @@ const fmt=s=>{const d=new Date(dn(s)*DAY);return WD[d.getUTCDay()]+', '+d.getUTC
 const nights=k=>k===1?'1 noc':(k%10>=2&&k%10<=4&&(k%100<12||k%100>14))?k+' noce':k+' nocy';
 const KH=window.KH||{pakiety:[],whatsapp:''};
 const EMB=(()=>{try{return window.top!==window.self}catch(e){return true}})();
-if(KH.wersja!==44&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}
+if(KH.wersja!==45&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}
 const t=new Date(),today=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())).toISOString().slice(0,10);
 $('from').min=today;$('to').min=today;
-const PK=KH.pakiety||[];{const r=[].concat(KH.rabatKolejnyKot||[]).map(Number).filter(x=>x>0);const e=document.getElementById('promo');if(e&&r.length){e.textContent='🐾 Drugi kot '+r[0]+'% taniej'+(r.length>1?', trzeci i kolejny '+r[1]+'% taniej!':'!');e.hidden=false}}const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),kodVal=()=>(($('kod')||{}).value||'').trim(),kodOk=()=>!!(KH.hodowla&&KH.hodowla.kod)&&!!kodVal()&&normKod(kodVal())===normKod(KH.hodowla.kod),
+const PK=KH.pakiety||[];{const r=[].concat(KH.rabatKolejnyKot||[]).map(Number).filter(x=>x>0);const e=document.getElementById('promo');if(e&&r.length){e.textContent='🐾 Drugi kot '+r[0]+'% taniej'+(r.length>1?', trzeci i kolejny '+r[1]+'% taniej!':'!');e.hidden=false}}const normKod=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),kodVal=()=>(($('kod')||{}).value||'').trim(),kod2=()=>!!(KH.hodowla&&KH.hodowla.kod2)&&!!kodVal()&&normKod(kodVal())===normKod(KH.hodowla.kod2),kodOk=()=>kod2()||!!(KH.hodowla&&KH.hodowla.kod)&&!!kodVal()&&normKod(kodVal())===normKod(KH.hodowla.kod),
   catHod=d=>kodOk()&&!!(d.querySelector('.c_kodOn')||{}).checked,catKod=d=>catHod(d)?kodVal():'';
 const allHod=()=>{const B=[...document.querySelectorAll('.catbox')];return B.length>0&&B.every(catHod)};const selPk=()=>{const r=document.querySelector('input[name=pk]:checked');return r?PK[+r.value]:null};
 if(PK.length){$('pkWrap').hidden=false;$('pkList').innerHTML=PK.map((p,i)=>`<label class="pk"><input type="radio" name="pk" value="${i}"><b>${esc(p.nazwa)}</b><div class="rates"><div><span>W tygodniu (pn–czw)</span><b>${p.tydzien} zł</b></div><div class="sep"><span>W weekend (pt–nd)</span><b>${KH.weekendJakSwieta?p.swieta:p.weekend} zł</b></div><div class="sep"><span>Pobyt od ${p.dlugiOd||7} dób</span><b>${p.dlugi} zł</b></div><div class="sep hol"><span>Święta i ferie *</span><b>${p.swieta} zł</b></div></div>${p.opis?'<span>'+esc(p.opis)+'</span>':''}</label>`).join('');
@@ -279,7 +279,7 @@ function estimate(){const a=$('from').value,b=$('to').value,n=a&&b&&dn(b)>dn(a)?
   const p=selPk(),q=p&&KH.wycena?KH.wycena(p.nazwa,a,b):null;
   const R=num=>Math.round(num*100)/100,zl=x=>R(x).toLocaleString('pl-PL',{maximumFractionDigits:2})+' zł',RK=[].concat(KH.rabatKolejnyKot||[]).map(Number),rkAt=i=>i<1||!RK.length?0:RK[Math.min(i-1,RK.length-1)]||0;
   const boxes=[...document.querySelectorAll('.catbox')];let tot=0;const L=[];
-  let ok=false;boxes.forEach((d,i)=>{const hod=catHod(d);if(!hod&&!q)return;ok=true;const nm=(d.querySelector('.c_name').value.trim())||('Kot '+(i+1));let base=hod?KH.hodowla.cena*n:q.suma,t=nm+': '+(hod?n+' × '+KH.hodowla.cena+' zł (kod rabatowy)':(q.opis.map(([k,r2,c])=>c?k+'× '+c+' zł':r2).join(' + ')))+' = '+zl(base);
+  let ok=false,hk=0;boxes.forEach((d,i)=>{const hod=catHod(d);if(!hod&&!q)return;ok=true;const nm=(d.querySelector('.c_name').value.trim())||('Kot '+(i+1));const hc=hod?(kod2()&&hk++>0?KH.hodowla.cena2:KH.hodowla.cena):0;let base=hod?hc*n:q.suma,t=nm+': '+(hod?n+' × '+hc+' zł (kod rabatowy)':(q.opis.map(([k,r2,c])=>c?k+'× '+c+' zł':r2).join(' + ')))+' = '+zl(base);
     const rk=hod?0:rkAt(i);if(rk){const disc=R(base*rk/100);base-=disc;t+=' − '+rk+'% ('+(i===1?'drugi':'trzeci')+' kot) = '+zl(base)}
     if(d.querySelector('.c_barf:checked')){base+=KH.barf*n;t+=' + BARF '+zl(KH.barf*n)}
     tot+=base;L.push(t)});

@@ -317,6 +317,7 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <label>Cena za noc (zł)<input type="number" id="s_price" min="0" step="1" inputmode="decimal"></label>
   </div>
   <label id="s_hodW">Cena za dobę dla kotów z hodowli <span id="s_hodN"></span> (zł)<input type="number" id="s_hodCena" min="0" step="1" inputmode="decimal"></label>
+  <label id="s_hod2W">Kod <span id="s_hod2N"></span>: cena za drugiego i kolejnego kota (zł za dobę)<input type="number" id="s_hodCena2" min="0" step="1" inputmode="decimal"></label>
   <label>Nazwa hotelu (w potwierdzeniach)<input id="s_hotel" autocomplete="off" placeholder="Hotel dla kotów KocieWakacje.pl"></label>
   <fieldset><legend>Rabaty proponowane automatycznie</legend>
     <p class="sample" style="margin:4px 0 0">Wpisz 0, żeby wyłączyć. Gdy pasuje kilka, proponuję największy. W rezerwacji zawsze możesz go zmienić.</p>
@@ -349,10 +350,10 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 44</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 45</p>
 </form></dialog>
 <script src="pakiety.js"></script>
-<script>if((window.KH||{}).wersja!==44&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
+<script>if((window.KH||{}).wersja!==45&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -383,6 +384,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const KH=window.KH||{},PKG=KH.pakiety||[];
 const pkgQuote=(name,from,to)=>KH.wycena?KH.wycena(name,from,to):null;
 const hodPrice=()=>num(CFG.hodCena)>0?num(CFG.hodCena):num(KH.hodowla?.cena);
+const hodPrice2=()=>num(CFG.hodCena2)>0?num(CFG.hodCena2):num(KH.hodowla?.cena2)||hodPrice();
 const catPrice=c=>c?(c.hodowla&&KH.hodowla?hodPrice():num(c.price)):0;
 const quoteNote=q=>q.opis.map(([i,r,c])=>c?i+'× '+r+' '+c+' zł':r).join(', ');
 let P=[],B=[],C=[],N=8,CFG={hotel:'',price:0,longN:0,longP:0,loyN:0,loyP:0,sibP:0};
@@ -732,8 +734,8 @@ $('statOut').addEventListener('click',e=>{const c=e.target.closest('.chart .c');
   const a=e.target.closest('a[data-cat]');if(a){e.preventDefault();openCat(C.find(x=>x.id===a.dataset.cat))}});
 
 /* ---------- ustawienia ---------- */
-const SF={s_hotel:'hotel',s_price:'price',s_hodCena:'hodCena',s_longN:'longN',s_longP:'longP',s_loyN:'loyN',s_loyP:'loyP',s_sibP:'sibP',s_sibP3:'sibP3'};
-$('setBtn').onclick=()=>{$('s_n').value=N;for(const k in SF)$(k).value=CFG[SF[k]]||'';$('s_hodW').hidden=!KH.hodowla;if(KH.hodowla){$('s_hodN').textContent=KH.hodowla.nazwa;if(!$('s_hodCena').value)$('s_hodCena').value=KH.hodowla.cena}$('s_msg').innerHTML='';$('b_msg').innerHTML='';showLastBk();$('sdlg').showModal()};
+const SF={s_hotel:'hotel',s_price:'price',s_hodCena:'hodCena',s_hodCena2:'hodCena2',s_longN:'longN',s_longP:'longP',s_loyN:'loyN',s_loyP:'loyP',s_sibP:'sibP',s_sibP3:'sibP3'};
+$('setBtn').onclick=()=>{$('s_n').value=N;for(const k in SF)$(k).value=CFG[SF[k]]||'';$('s_hodW').hidden=!KH.hodowla;if(KH.hodowla){$('s_hodN').textContent=KH.hodowla.nazwa;if(!$('s_hodCena').value)$('s_hodCena').value=KH.hodowla.cena;if(!$('s_hodCena2').value)$('s_hodCena2').value=KH.hodowla.cena2||''}$('s_hod2W').hidden=!KH.hodowla?.kod2;$('s_hod2N').textContent=KH.hodowla?.kod2||'';$('s_msg').innerHTML='';$('b_msg').innerHTML='';showLastBk();$('sdlg').showModal()};
 $('sCancel').onclick=()=>$('sdlg').close();
 $('sfrm').addEventListener('submit',e=>{
   e.preventDefault();const n=Math.round(+$('s_n').value);
@@ -830,7 +832,7 @@ function parseText(t){t=String(t||'');if(!/ZGŁOSZENIE POBYTU/i.test(t))return n
     const k=line.slice(0,i).trim(),v=line.slice(i+1).trim(),kl=k.toLowerCase();
     if(/^kot( \d+)?$/i.test(k)){cat={name:v,age:'',chip:'',castr:'',vacc:'',food:'',meds:'',felv:'',giardia:'',barf:false,hodowla:undefined};o.cats.push(cat);continue}
     if(kl==='przyjazd'){o.from=iso(v);const t=v.match(/(\d{1,2}:\d{2})/);if(t)o.arrT=t[1];continue}if(kl==='wyjazd'){o.to=iso(v);continue}
-    if(kl==='kod rabatowy'){if(cat){const N=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');cat.kod=v;cat.hodowla=!!KH.hodowla?.kod&&N(v)===N(KH.hodowla.kod)}continue}
+    if(kl==='kod rabatowy'){if(cat){const N=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');cat.kod=v;cat.kod2=!!KH.hodowla?.kod2&&N(v)===N(KH.hodowla.kod2);cat.hodowla=cat.kod2||!!KH.hodowla?.kod&&N(v)===N(KH.hodowla.kod)}continue}
     if(kl.startsWith('z hodowli')){if(cat)cat.hodowla=/^tak/i.test(v);else hod=/^tak/i.test(v);continue}
     if(kl==='uwagi'){o.notes=v;continue}
     if(cat){if(kl==='wiek')cat.age=v;else if(kl==='kastracja')cat.castr=v;else if(kl==='chip')cat.chip=v;
@@ -859,13 +861,13 @@ function renderReqs(){
     <div class="acts" style="justify-content:flex-start"><button type="button" class="pri" data-acc="${i}"${enough?'':' disabled'}>✓ Akceptuj</button><button type="button" data-rej="${i}">Odrzuć</button></div></div>`}).join('')}
 function acceptReq(i){const o=P[i],made=[],y=ymd(TODAY)[0];const pk=PKG.find(x=>x.nazwa===o.pk);
   if(freePlaces(o.from,o.to).length<o.cats.length){renderReqs();return}
-  for(const rc of o.cats){const cat=ensureCat(rc.name,o.owner,o.phone);
+  let k2=0;for(const rc of o.cats){const cat=ensureCat(rc.name,o.owner,o.phone);const p2=rc.kod2&&k2++>0?hodPrice2():0;
     const tests=(rc.felv?'FeLV/FIV: '+rc.felv+', giardia: '+(rc.giardia||'?')+' ('+ds(TODAY)+')':'');
     Object.assign(cat,{notes:tests&&!(cat.notes||'').includes(tests)?((cat.notes?cat.notes+'\n':'')+tests):cat.notes,phone:cat.phone||o.phone,email:o.email||cat.email||'',emerg:(o.emName+' '+o.emPhone).trim()||cat.emerg||'',chip:rc.chip||cat.chip||'',vacc:rc.vaccTo||cat.vacc||'',castr:rc.castr||cat.castr||'',food:rc.food||cat.food||'',meds:rc.meds||cat.meds||''});
     if(rc.hodowla&&KH.hodowla)cat.hodowla=true;
     const age=num(rc.age);if(age>0&&age<40&&!cat.born)cat.born=y-Math.floor(age);
     const b={id:uid('r'),catId:cat.id,cat:cat.name,owner:cat.owner,phone:o.phone,from:o.from,to:o.to,arrT:o.arrT||'',place:freePlaces(o.from,o.to)[0],notes:o.notes||'',pkg:o.pk||'',
-      price:catPrice(cat)>0?catPrice(cat):pk?'':(CFG.price||''),...(pk&&!(catPrice(cat)>0)?pkgBase(pk.nazwa,o.from,o.to):{}),extra:rc.barf?num(KH.barf)*(dn(o.to)-dn(o.from)):'',extraN:rc.barf?'BARF hotelu':'',paid:'',created:o.sent||new Date().toISOString(),reqKey:o.key};
+      price:p2>0?p2:catPrice(cat)>0?catPrice(cat):pk?'':(CFG.price||''),...(pk&&!(catPrice(cat)>0)?pkgBase(pk.nazwa,o.from,o.to):{}),extra:rc.barf?num(KH.barf)*(dn(o.to)-dn(o.from)):'',extraN:rc.barf?'BARF hotelu':'',paid:'',created:o.sent||new Date().toISOString(),reqKey:o.key};
     const sg=suggest(b);b.disc=sg.p||'';B.push(b);made.push(b)}
   P.splice(i,1);lsSave();render();updReqN();showAccepted(made,o.phone)}
 function showAccepted(made,phone){const link=waLink(phone,confirmText(made)),sum=made.reduce((t,b)=>t+calc(b).total,0);
