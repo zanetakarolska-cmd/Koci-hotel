@@ -349,10 +349,10 @@ details.more summary{cursor:pointer;font-weight:700;margin-top:8px;color:var(--a
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div id="b_msg"></div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 43</p>
+  <p class="sample" style="text-align:center;margin-top:16px">Wersja aplikacji: 44</p>
 </form></dialog>
 <script src="pakiety.js"></script>
-<script>if((window.KH||{}).wersja!==43&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
+<script>if((window.KH||{}).wersja!==44&&!sessionStorage.getItem('khReload')){sessionStorage.setItem('khReload','1');setTimeout(()=>location.reload(),1500)}</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -421,7 +421,7 @@ function suggest(d){ // d: {id,catId,owner,from,to}
   if(cat&&num(cat.disc)>0)out.push([num(cat.disc),'stały rabat kota']);
   if(CFG.longN>0&&CFG.longP>0&&n>=CFG.longN)out.push([CFG.longP,'długi pobyt (od '+nights(CFG.longN)+')']);
   if(cat&&CFG.loyN>0&&CFG.loyP>0){const y=ymd(dn(d.from))[0],k=catNightsYear(cat.id,y,dn(d.from),d.id);if(k>=CFG.loyN)out.push([CFG.loyP,'stały gość ('+nights(k)+' w '+y+')'])}
-  if(d.owner&&!(cat&&cat.hodowla)){const ix=B.findIndex(b=>b.id===d.id),sibs=(ix<0?B:B.slice(0,ix)).filter(b=>norm(b.owner)===norm(d.owner)&&b.catId!==d.catId&&dn(b.from)<dn(d.to)&&dn(d.from)<dn(b.to));
+  if(d.owner&&!(cat&&cat.hodowla)){const ix=B.findIndex(b=>b.id===d.id),sibs=(ix<0?B:B.slice(0,ix)).filter(b=>norm(b.owner)===norm(d.owner)&&b.catId!==d.catId&&norm(b.cat)!==norm(d.cat)&&(d.reqKey?b.reqKey===d.reqKey:!b.reqKey&&b.from===d.from&&b.to===d.to));
     const k=sibs.length,p=k>=2?(num(CFG.sibP3)||num(CFG.sibP)):k===1?num(CFG.sibP):0;
     if(p>0)out.push([p,(k>=2?'trzeci':'drugi')+' kot właściciela (z '+sibs.map(b=>b.cat).join(', ')+')'])}
   if(!out.length)return{p:0,why:''};out.sort((a,b)=>b[0]-a[0]);return{p:out[0][0],why:out[0][1]}}
@@ -578,7 +578,7 @@ function check(){
   m.innerHTML=`<div class="msg ok">${nights(dn(c.to)-dn(c.from))}. Wolnych miejsc w tym terminie: ${free} z ${N}.</div>`;return true
 }
 function draft(){const name=$('f_cat').value,owner=$('f_owner').value,cat=findCat(name,owner);
-  return{id:editing?.id,catId:cat?.id,cat:name,owner,from:$('f_from').value,to:$('f_to').value,price:$('f_price').value,disc:$('f_disc').value,extra:$('f_extra').value,paid:$('f_paid').value,fixed:$('f_fixed').value,...pkgBase($('f_pkg').value,$('f_from').value,$('f_to').value)}}
+  return{id:editing?.id,reqKey:editing?.reqKey,catId:cat?.id,cat:name,owner,from:$('f_from').value,to:$('f_to').value,price:$('f_price').value,disc:$('f_disc').value,extra:$('f_extra').value,paid:$('f_paid').value,fixed:$('f_fixed').value,...pkgBase($('f_pkg').value,$('f_from').value,$('f_to').value)}}
 function pkgBase(name,from,to){const q=name&&pkgQuote(name,from,to);return q?{base:q.suma,baseNote:quoteNote(q)}:{base:'',baseNote:''}}
 function upd(){let d=draft();
   if(!$('f_price').dataset.manual){const c=d.catId&&C.find(x=>x.id===d.catId);const pk=PKG.find(x=>x.nazwa===$('f_pkg').value);const pr=catPrice(c)>0?catPrice(c):pk?'':(CFG.price||'');$('f_price').placeholder=pk?'wg cennika':'';if(String($('f_price').value)!==String(pr)){$('f_price').value=pr;d=draft()}}
@@ -870,13 +870,23 @@ function acceptReq(i){const o=P[i],made=[],y=ymd(TODAY)[0];const pk=PKG.find(x=>
   P.splice(i,1);lsSave();render();updReqN();showAccepted(made,o.phone)}
 function showAccepted(made,phone){const link=waLink(phone,confirmText(made)),sum=made.reduce((t,b)=>t+calc(b).total,0);
   $('zList').innerHTML=`<div class="req"><h3>Zaakceptowano ✓</h3><div>Dodałam do kalendarza: ${made.map(b=>'<b>'+esc(b.cat)+'</b> (miejsce '+b.place+')').join(', ')}.</div>
-   <div class="row2" style="align-items:end;margin-top:10px"><label style="margin:0">Uzgodniona kwota za cały pobyt${made.length>1?' (wszystkie koty)':''} (zł)<input type="number" id="zFixed" min="0" step="1" inputmode="decimal" placeholder="${Math.round(sum)}"></label><button type="button" id="zFixedBtn">Zmień kwotę</button></div>
+   ${dupWarn(made)}
+   <div style="margin-top:10px"><b>Cena i rabat</b> <span class="hint">(puste pole ceny = wg cennika; zmiany od razu zmieniają potwierdzenie)</span></div>
+   ${made.map((b,j)=>{const k=calc(b);return `<div class="row2" style="align-items:end;margin-top:6px"><label style="margin:0">${esc(b.cat)}: cena za dobę (zł)<input type="number" min="0" step="1" inputmode="decimal" data-zp="${j}" value="${b.price||''}" placeholder="${k.price>0?'':'wg cennika: '+Math.round(k.base/Math.max(1,k.n))+' śr.'}"></label><label style="margin:0">Rabat (%)<input type="number" min="0" max="100" step="1" inputmode="numeric" data-zd="${j}" value="${b.disc||''}" placeholder="0"></label></div>`}).join('')}
+   <div class="row2" style="align-items:end;margin-top:10px"><label style="margin:0">Albo uzgodniona kwota za cały pobyt${made.length>1?' (wszystkie koty)':''} (zł)<input type="number" id="zFixed" min="0" step="1" inputmode="decimal" placeholder="${Math.round(sum)}"></label><button type="button" id="zFixedBtn">Zmień kwotę</button></div>
    <pre style="white-space:pre-wrap;font:inherit;font-size:14px;background:var(--bg);border-radius:12px;padding:10px;margin:10px 0">${esc(confirmText(made))}</pre>
    <div class="acts" style="justify-content:flex-start"><a class="wa" target="_blank" rel="noopener" href="${esc(link)}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;text-decoration:none;color:#08311a">📲 Wyślij potwierdzenie na WhatsApp</a><a href="${esc(smsLink(phone,confirmText(made)))}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;text-decoration:none;border:1.5px solid var(--acc);color:var(--acc)">✉️ Wyślij SMS-em</a><button type="button" id="zMore">Pozostałe zgłoszenia</button></div>
-   <p class="hint">Cenę, rabat albo miejsce możesz jeszcze zmienić w rezerwacji, zanim wyślesz potwierdzenie.</p></div>`;
+   <p class="hint">Miejsce i inne dane zmienisz w rezerwacji (✏️ Zmień).</p></div>`;
   $('zMore').onclick=renderReqs;
+  $('zList').querySelectorAll('[data-zp],[data-zd]').forEach(inp=>inp.addEventListener('change',()=>{const b=made[+(inp.dataset.zp??inp.dataset.zd)];
+    if(inp.dataset.zp!==undefined){const v=inp.value===''?'':num(inp.value);b.price=v;Object.assign(b,v===''?pkgBase(b.pkg,b.from,b.to):{base:'',baseNote:''})}else b.disc=inp.value===''?'':Math.min(100,Math.max(0,num(inp.value)));
+    b.fixed='';lsSave();if(!showAccepted.busy){showAccepted.busy=1;setTimeout(()=>{showAccepted.busy=0;render();showAccepted(made,phone)},0)}}));
+  $('zList').querySelectorAll('[data-dupdel]').forEach(bt=>bt.onclick=()=>{if(!bt.dataset.arm){bt.dataset.arm=1;bt.textContent='Na pewno usunąć starą?';return}B=B.filter(x=>x.id!==bt.dataset.dupdel);lsSave();render();showAccepted(made,phone)});
   $('zFixedBtn').onclick=()=>{const v=num($('zFixed').value);if(!(v>0))return;const T=made.map(b=>calc(b).calcTot),S=T.reduce((a,x)=>a+x,0);let left=v;
     made.forEach((b,j)=>{const sh=j===made.length-1?Math.round(left*100)/100:Math.round(S>0?v*T[j]/S:v/made.length);b.fixed=sh;left-=sh});lsSave();render();showAccepted(made,phone)}}
+function dupWarn(made){const ids=new Set(made.map(b=>b.id)),m=made[0],ph=String(m.phone||'').replace(/\D/g,'').slice(-9);
+  const D=B.filter(b=>!ids.has(b.id)&&(norm(b.owner)===norm(m.owner)||(ph&&String(b.phone||'').replace(/\D/g,'').slice(-9)===ph))&&dn(b.from)<dn(m.to)&&dn(m.from)<dn(b.to));
+  if(!D.length)return'';return `<div class="msg bad" style="margin-top:10px">Uwaga: ten klient ma już w tym czasie rezerwację: ${D.map(b=>`<b>${esc(b.cat)}</b> (${fmt(dn(b.from))} – ${fmt(dn(b.to))}) <button type="button" data-dupdel="${esc(b.id)}" style="min-height:34px;margin:4px 0">To ten sam kot – usuń starą</button>`).join(' ')}</div>`}
 function rejectReq(i){const o=P[i];P.splice(i,1);lsSave();updReqN();
   const t='Dzień dobry! Dziękuję za zgłoszenie '+o.cats.map(c=>c.name).join(', ')+' w terminie '+fmtW(dn(o.from))+' – '+fmtW(dn(o.to))+'. Niestety w tym terminie nie mam wolnych miejsc. Jeśli inny termin jest możliwy, chętnie pomogę. Pozdrawiam, '+hotel();
   $('zList').innerHTML=`<div class="req"><h3>Odrzucono</h3><p>Zgłoszenie usunięte z listy. Możesz wysłać klientowi informację:</p><div class="acts" style="justify-content:flex-start"><a target="_blank" rel="noopener" href="${esc(waLink(o.phone,t))}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;text-decoration:none;border:1.5px solid var(--line)">📲 Wyślij odpowiedź</a><button type="button" id="zMore">Pozostałe zgłoszenia</button></div></div>`;
